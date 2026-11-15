@@ -16,6 +16,7 @@ class InvestmentRepository implements InvestmentRepositoryInterface
     public function getByYear(int $userId, int $year): Collection
     {
         return Investment::query()
+            ->with(['transaction.category'])
             ->where('user_id', $userId)
             ->whereYear('date', $year)
             ->orderBy('date', 'desc')

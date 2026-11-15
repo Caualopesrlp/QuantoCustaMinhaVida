@@ -17,6 +17,7 @@ class Investment extends Model
      */
     protected $fillable = [
         'user_id',
+        'transaction_id',
         'name',
         'asset_type',
         'institution',
@@ -32,6 +33,7 @@ class Investment extends Model
     {
         return [
             'user_id' => 'integer',
+            'transaction_id' => 'integer',
             'amount_cents' => 'integer',
             'date' => 'date',
         ];
@@ -43,5 +45,13 @@ class Investment extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return BelongsTo<Transaction, $this>
+     */
+    public function transaction(): BelongsTo
+    {
+        return $this->belongsTo(Transaction::class);
     }
 }

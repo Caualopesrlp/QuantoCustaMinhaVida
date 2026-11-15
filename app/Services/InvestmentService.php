@@ -4,18 +4,23 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Enums\CategoryType;
 use App\Models\Investment;
 use App\Models\User;
+use App\Repositories\Contracts\CategoryRepositoryInterface;
 use App\Repositories\Contracts\InvestmentRepositoryInterface;
 use App\Repositories\Contracts\TransactionRepositoryInterface;
 use App\Support\Money;
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class InvestmentService
 {
     public function __construct(
         private readonly InvestmentRepositoryInterface $investmentRepository,
         private readonly TransactionRepositoryInterface $transactionRepository,
+        private readonly CategoryRepositoryInterface $categoryRepository,
     ) {}
 
     /**
@@ -71,6 +76,9 @@ class InvestmentService
             ];
         })->sortByDesc('total_cents')->values();
 
+        // Subcategorias de Investimento para seleção no formulário
+        $investmentCategories = $this->categoryRepository->getByType((int) $user->id, CategoryType::Investment, true);
+
         return [
             'year' => $year,
             'investments' => $investments,
@@ -80,6 +88,7 @@ class InvestmentService
             'average_monthly_cents' => $averageMonthlyCents,
             'by_asset_type' => $byAssetType,
             'by_institution' => $byInstitution,
+            'investment_categories' => $investmentCategories,
         ];
     }
 
@@ -88,26 +97,67 @@ class InvestmentService
      */
     public function createForUser(User $user, array $data): Investment
     {
-        $amountCents = Money::parseCents((string) ($data['amount'] ?? 0));
+        return DB::transaction(function () use ($user, $data): Investment {
+            $amountCents = Money::parseCents((string) ($data['amount'] ?? 0));
+            $date = Carbon::parse($data['date']);
+            $syncMonthly = ! empty($data['sync_monthly']);
+            $transactionId = null;
 
-        return $this->investmentRepository->create([
-            'user_id' => (int) $user->id,
-            'name' => trim((string) $data['name']),
-            'asset_type' => trim((string) $data['asset_type']),
-            'institution' => isset($data['institution']) ? trim((string) $data['institution']) : null,
-            'amount_cents' => $amountCents,
-            'date' => $data['date'],
-            'notes' => isset($data['notes']) ? trim((string) $data['notes']) : null,
-        ]);
+            if ($syncMonthly) {
+                $categoryId = ! empty($data['category_id']) ? (int) $data['category_id'] : null;
+
+                if (! $categoryId) {
+                    $defaultCategory = $this->categoryRepository
+                        ->getByType((int) $user->id, CategoryType::Investment, true)
+                        ->first();
+                    $categoryId = $defaultCategory?->id;
+                }
+
+                if ($categoryId) {
+                    $transaction = $this->transactionRepository->create([
+                        'user_id' => (int) $user->id,
+                        'category_id' => $categoryId,
+                        'year' => (int) $date->year,
+                        'month' => (int) $date->month,
+                        'description' => 'Aporte: ' . trim((string) $data['name']),
+                        'amount_cents' => $amountCents,
+                        'occurred_on' => $date->format('Y-m-d'),
+                        'notes' => isset($data['notes']) ? trim((string) $data['notes']) : 'Sincronizado do módulo de investimentos',
+                    ]);
+                    $transactionId = $transaction->id;
+                }
+            }
+
+            return $this->investmentRepository->create([
+                'user_id' => (int) $user->id,
+                'transaction_id' => $transactionId,
+                'name' => trim((string) $data['name']),
+                'asset_type' => trim((string) $data['asset_type']),
+                'institution' => isset($data['institution']) ? trim((string) $data['institution']) : null,
+                'amount_cents' => $amountCents,
+                'date' => $data['date'],
+                'notes' => isset($data['notes']) ? trim((string) $data['notes']) : null,
+            ]);
+        });
     }
 
     public function deleteForUser(User $user, int $id): bool
     {
-        $inv = $this->investmentRepository->findForUser((int) $user->id, $id);
-        if (! $inv) {
-            return false;
-        }
+        return DB::transaction(function () use ($user, $id): bool {
+            $inv = $this->investmentRepository->findForUser((int) $user->id, $id);
+            if (! $inv) {
+                return false;
+            }
 
-        return $this->investmentRepository->delete($inv);
+            // Se possuir transação vinculada no controle mensal, remove para manter consistência
+            if ($inv->transaction_id) {
+                $tx = $this->transactionRepository->findForUser((int) $user->id, (int) $inv->transaction_id);
+                if ($tx) {
+                    $this->transactionRepository->delete($tx);
+                }
+            }
+
+            return $this->investmentRepository->delete($inv);
+        });
     }
 }

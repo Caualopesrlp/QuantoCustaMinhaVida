@@ -6,6 +6,7 @@
     $monthlyInvestments = $report['monthly_investments'];
     $byAssetType = $report['by_asset_type'];
     $byInstitution = $report['by_institution'];
+    $investmentCategories = $report['investment_categories'] ?? collect();
 @endphp
 
 <x-app-layout>
@@ -188,6 +189,11 @@
                                         {{ $inv->institution }}
                                     </span>
                                 @endif
+                                @if($inv->transaction_id)
+                                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-semibold" title="Refletido no controle financeiro mensal">
+                                        ✓ No Caixa Mensal
+                                    </span>
+                                @endif
                                 @if($inv->notes)
                                     <span class="text-xs text-slate-500 dark:text-slate-400">&mdash; {{ $inv->notes }}</span>
                                 @endif
@@ -278,6 +284,34 @@
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Observações (Opcional)</label>
                         <input type="text" name="notes" placeholder="Ex: Taxa IPCA + 6,5% a.a., meta reserva de emergência..."
                                class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-teal-500 focus:ring-teal-500">
+                    </div>
+
+                    <!-- Sincronização Opcional com o Fluxo de Caixa Mensal -->
+                    <div x-data="{ syncMonthly: false }" class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-3">
+                        <label class="flex items-start gap-2.5 cursor-pointer">
+                            <input type="checkbox" name="sync_monthly" value="1" x-model="syncMonthly"
+                                   class="mt-0.5 rounded border-slate-300 dark:border-slate-600 text-teal-600 focus:ring-teal-500">
+                            <div>
+                                <span class="text-xs font-bold text-slate-900 dark:text-white block">
+                                    Refletir saída no Controle Mensal de Caixa
+                                </span>
+                                <span class="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5 leading-relaxed">
+                                    Gera automaticamente o lançamento na categoria de Investimentos do mês correspondente, evitando que você precise cadastrar duas vezes.
+                                </span>
+                            </div>
+                        </label>
+
+                        <div x-show="syncMonthly" x-cloak class="pt-2 border-t border-slate-200 dark:border-slate-700">
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
+                                Subcategoria de Destino no Caixa
+                            </label>
+                            <select name="category_id"
+                                    class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs py-2 focus:border-teal-500 focus:ring-teal-500">
+                                @foreach($investmentCategories as $invCat)
+                                    <option value="{{ $invCat->id }}">{{ $invCat->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
                     </div>
 
                     <div class="flex items-center justify-end gap-2.5 pt-2">

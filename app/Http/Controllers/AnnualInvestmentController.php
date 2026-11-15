@@ -37,6 +37,8 @@ class AnnualInvestmentController extends Controller
             'amount' => ['required', 'string'],
             'date' => ['required', 'date'],
             'notes' => ['nullable', 'string', 'max:500'],
+            'sync_monthly' => ['nullable', 'boolean'],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
         ]);
 
         $this->investmentService->createForUser($request->user(), $validated);
