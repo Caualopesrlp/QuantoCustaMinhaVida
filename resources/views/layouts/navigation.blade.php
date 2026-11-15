@@ -4,9 +4,8 @@
             <div class="flex items-center min-w-0">
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 font-bold text-slate-900 dark:text-white text-base sm:text-lg tracking-tight">
-                        <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 flex items-center justify-center text-white font-bold text-xs shadow-xs shrink-0">
-                            QC
-                        </span>
+                        <img src="{{ asset('images/logo.png') }}" alt="Logo QuantoCustaMinhaVida" class="h-8 w-auto object-contain block dark:hidden">
+                        <img src="{{ asset('images/logo2.png') }}" alt="Logo QuantoCustaMinhaVida" class="h-8 w-auto object-contain hidden dark:block">
                         <span class="truncate">QuantoCustaMinhaVida</span>
                     </a>
                 </div>

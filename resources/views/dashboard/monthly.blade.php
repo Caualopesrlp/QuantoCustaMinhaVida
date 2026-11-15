@@ -18,6 +18,10 @@
 <x-app-layout>
     <div x-data="{
         showCreateModal: false,
+        showSubcategoryModal: false,
+        newSubcategoryGroupName: '',
+        newSubcategoryType: '',
+        newSubcategoryColor: '#0d9488',
         selectedCategoryId: '{{ $categories->first()?->id ?? '' }}',
         defaultDescription: '{{ addslashes($categories->first()?->name ?? '') }}',
         categoryNames: @js($categoryNamesMap),
@@ -25,6 +29,12 @@
             this.selectedCategoryId = String(catId);
             this.defaultDescription = catName;
             this.showCreateModal = true;
+        },
+        openAddSubcategory(groupName, type, color) {
+            this.newSubcategoryGroupName = groupName;
+            this.newSubcategoryType = type;
+            this.newSubcategoryColor = color || '#0d9488';
+            this.showSubcategoryModal = true;
         },
         onCategoryChange() {
             const name = this.categoryNames[String(this.selectedCategoryId)] || '';
@@ -229,7 +239,15 @@
                                     {{ $block['type']->shortLabel() }}
                                 </span>
                             </div>
-                            <span class="font-bold text-base shrink-0">{{ Money::format($block['subtotal_cents']) }}</span>
+                            <div class="flex items-center gap-3 shrink-0">
+                                <button type="button"
+                                        @click="openAddSubcategory('{{ addslashes($block['group_name']) }}', '{{ $block['type']->value }}', '{{ $block['color'] ?? '#0d9488' }}')"
+                                        class="text-xs px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-emerald-300 hover:text-white font-semibold transition"
+                                        title="Adicionar subcategoria nesta categoria">
+                                    + Subcategoria
+                                </button>
+                                <span class="font-bold text-base">{{ Money::format($block['subtotal_cents']) }}</span>
+                            </div>
                         </div>
 
                         <div class="divide-y divide-slate-100 dark:divide-slate-800 flex-1">
@@ -424,6 +442,50 @@
                         <button type="submit"
                                 class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">
                             Salvar Lançamento
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal para Adicionar Subcategoria Rápida no Mês -->
+        <div x-show="showSubcategoryModal" x-cloak
+             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+            <div @click.away="showSubcategoryModal = false"
+                 class="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Nova Subcategoria</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            Será vinculada à categoria <strong class="text-slate-700 dark:text-slate-200" x-text="newSubcategoryGroupName"></strong>.
+                        </p>
+                    </div>
+                    <button type="button" @click="showSubcategoryModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+                </div>
+
+                <form method="POST" action="{{ route('categories.store') }}" class="space-y-4">
+                    @csrf
+                    <input type="hidden" name="group_name" :value="newSubcategoryGroupName">
+                    <input type="hidden" name="type" :value="newSubcategoryType">
+                    <input type="hidden" name="color" :value="newSubcategoryColor">
+                    <input type="hidden" name="redirect_to" value="{{ url()->current() }}">
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
+                            Nome da Subcategoria
+                        </label>
+                        <input type="text" name="name" required placeholder="Ex: Dividendos, IPVA, Seguro, Consultoria..."
+                               class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:ring-emerald-500">
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2.5 pt-2">
+                        <button type="button" @click="showSubcategoryModal = false"
+                                class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800">
+                            Cancelar
+                        </button>
+                        <button type="submit"
+                                class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">
+                            Criar Subcategoria
                         </button>
                     </div>
                 </form>

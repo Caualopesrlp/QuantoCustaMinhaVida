@@ -40,6 +40,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/investimentos/{year?}', [AnnualInvestmentController::class, 'index'])
         ->whereNumber('year')
         ->name('investments.annual');
+    Route::post('/investimentos', [AnnualInvestmentController::class, 'store'])
+        ->name('investments.store');
+    Route::delete('/investimentos/{investment}', [AnnualInvestmentController::class, 'destroy'])
+        ->whereNumber('investment')
+        ->name('investments.destroy');
 
     // Tela Independente 2: Resumo Anual (Ano)
     Route::get('/ano/{year?}', [AnnualSummaryController::class, 'index'])

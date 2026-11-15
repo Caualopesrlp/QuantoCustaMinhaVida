@@ -38,9 +38,14 @@ class CategoryController extends Controller
     {
         $this->categoryService->createForUser($request->user(), $request->validated());
 
+        if ($request->filled('redirect_to')) {
+            return redirect($request->input('redirect_to'))
+                ->with('status', 'Subcategoria adicionada com sucesso.');
+        }
+
         return redirect()
             ->route('categories.index')
-            ->with('status', 'Categoria / Tipo salvo com sucesso.');
+            ->with('status', 'Subcategoria salva com sucesso.');
     }
 
     public function update(CategoryRequest $request, int $category): RedirectResponse

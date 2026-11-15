@@ -17,6 +17,8 @@
 
         <title>{{ config('app.name', 'QuantoCustaMinhaVida') }}</title>
 
+        <link rel="icon" type="image/png" href="{{ asset('images/logo2.png') }}">
+
         <!-- Script imediato anti-FOUC para Dark Mode -->
         <script>
             (function () {

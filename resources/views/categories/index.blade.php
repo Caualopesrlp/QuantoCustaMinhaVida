@@ -18,21 +18,18 @@
                 </div>
             @endif
 
-            <!-- Ações Rápidas: Adicionar Tipo em Categoria Existente OU Criar Nova Categoria -->
+            <!-- Ações Rápidas: Adicionar Subcategoria em Categoria OU Criar Nova Categoria -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- Card 1: Adicionar Novo Tipo em Categoria Existente (ex: Gasolina em Despesas Fixas) -->
+                <!-- Card 1: Adicionar Nova Subcategoria em Categoria Existente -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-5 sm:p-6 flex flex-col justify-between">
                     <div class="mb-4">
                         <div class="flex items-center justify-between gap-2">
                             <h2 class="text-base font-bold text-slate-900 dark:text-white">
-                                Adicionar Tipo em Categoria Existente
+                                Adicionar Subcategoria
                             </h2>
-                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                                Apenas no seu perfil
-                            </span>
                         </div>
                         <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                            Inclua novos tipos dentro de qualquer categoria atual (ex: adicionar <strong>Gasolina</strong> dentro de <strong>Despesas Fixas</strong>).
+                            Inclua uma nova subcategoria dentro de qualquer categoria (ex: adicionar <strong>Gasolina</strong> dentro de <strong>Despesas Fixas</strong>).
                         </p>
                     </div>
 
@@ -49,7 +46,7 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Categoria Destino</label>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Categoria Principal</label>
                                 <select x-model="selectedIndex" class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:ring-emerald-500">
                                     @foreach($groupedCategories as $idx => $group)
                                         <option value="{{ $idx }}">{{ $group['group_name'] }} ({{ $group['type']->shortLabel() }})</option>
@@ -57,31 +54,31 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Nome do Novo Tipo</label>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Nome da Subcategoria</label>
                                 <input type="text" name="name" required placeholder="Ex: Gasolina, Seguro, Academia..."
                                        class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:ring-emerald-500">
                             </div>
                         </div>
 
                         <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition shadow-xs">
-                            + Adicionar Tipo na Categoria
+                            + Adicionar Subcategoria
                         </button>
                     </form>
                 </div>
 
-                <!-- Card 2: Criar Nova Categoria Principal & Seus Tipos -->
+                <!-- Card 2: Criar Nova Categoria & Suas Subcategorias -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-5 sm:p-6 flex flex-col justify-between">
                     <div class="mb-4">
                         <div class="flex items-center justify-between gap-2">
                             <h2 class="text-base font-bold text-slate-900 dark:text-white">
-                                Criar Nova Categoria Principal
+                                Criar Nova Categoria
                             </h2>
                             <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
                                 Personalizada
                             </span>
                         </div>
                         <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                            Crie categorias próprias além das 4 padrão (ex: <strong>Veículo</strong>, <strong>Moradia</strong>, <strong>Educação</strong>) e defina seus tipos iniciais.
+                            Crie categorias próprias além das padrão (ex: <strong>Veículo</strong>, <strong>Moradia</strong>, <strong>Educação</strong>) e defina suas subcategorias iniciais.
                         </p>
                     </div>
 
@@ -109,7 +106,7 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Tipos Iniciais (separados por vírgula)</label>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Subcategorias Iniciais (separadas por vírgula)</label>
                             <input type="text" name="items" required placeholder="Ex: Gasolina, IPVA, Manutenção"
                                    class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:ring-emerald-500">
                         </div>
@@ -121,7 +118,7 @@
                 </div>
             </div>
 
-            <!-- Listagem de Categorias Principais e Seus Tipos -->
+            <!-- Listagem de Categorias e Suas Subcategorias -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 @foreach($groupedCategories as $groupKey => $group)
                     @php
@@ -131,7 +128,7 @@
                         $items = $group['items'];
                     @endphp
                     <div x-data="{ editingGroup: false }" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden flex flex-col">
-                        <!-- Cabeçalho da Categoria Principal -->
+                        <!-- Cabeçalho da Categoria -->
                         <div class="px-5 py-4 bg-slate-900 dark:bg-slate-800/90 text-white">
                             <div x-show="!editingGroup" class="flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-2.5 min-w-0">
@@ -142,14 +139,23 @@
                                     </span>
                                 </div>
                                 <div class="flex items-center gap-3 shrink-0 text-xs">
-                                    <span class="text-slate-300">{{ $items->count() }} {{ $items->count() === 1 ? 'tipo' : 'tipos' }}</span>
+                                    <span class="text-slate-300">{{ $items->count() }} {{ $items->count() === 1 ? 'subcategoria' : 'subcategorias' }}</span>
                                     <button type="button" @click="editingGroup = true" class="text-emerald-300 hover:text-white font-semibold">
                                         Editar
                                     </button>
+                                    <form method="POST" action="{{ route('categories.groups.destroy') }}"
+                                          onsubmit="return confirm('Deseja realmente apagar a categoria {{ $groupName }} e suas subcategorias?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <input type="hidden" name="group_name" value="{{ $groupName }}">
+                                        <button type="submit" class="text-rose-400 hover:text-rose-200 font-semibold">
+                                            Excluir
+                                        </button>
+                                    </form>
                                 </div>
                             </div>
 
-                            <!-- Edição da Categoria Principal -->
+                            <!-- Edição da Categoria -->
                             <form x-show="editingGroup" x-cloak method="POST" action="{{ route('categories.groups.update') }}" class="space-y-2.5">
                                 @csrf
                                 @method('PUT')
@@ -166,7 +172,7 @@
                                         <select name="type" class="w-full rounded-lg border-slate-700 bg-slate-800 text-white text-xs py-1.5">
                                             @foreach($categoryTypes as $typeOpt)
                                                 <option value="{{ $typeOpt->value }}" @selected($typeOpt === $groupType)>
-                                                    {{ $typeOpt->natureLabel() }}
+                                                     {{ $typeOpt->natureLabel() }}
                                                 </option>
                                             @endforeach
                                         </select>
@@ -183,7 +189,7 @@
                             </form>
                         </div>
 
-                        <!-- Lista de Tipos da Categoria -->
+                        <!-- Lista de Subcategorias da Categoria -->
                         <div class="divide-y divide-slate-100 dark:divide-slate-800 flex-1">
                             @forelse($items as $cat)
                                 <div x-data="{ editing: false }" class="px-5 py-3.5 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
@@ -203,17 +209,17 @@
                                                 Renomear
                                             </button>
                                             <form method="POST" action="{{ route('categories.destroy', $cat->id) }}"
-                                                  onsubmit="return confirm('Remover ou arquivar este tipo?')">
+                                                  onsubmit="return confirm('Deseja realmente apagar a subcategoria {{ $cat->name }}?')">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="text-rose-600 dark:text-rose-400 font-semibold hover:underline">
-                                                    Remover
+                                                    Excluir
                                                 </button>
                                             </form>
                                         </div>
                                     </div>
 
-                                    <!-- Formulário de Edição do Tipo -->
+                                    <!-- Formulário de Edição da Subcategoria -->
                                     <form x-show="editing" x-cloak method="POST" action="{{ route('categories.update', $cat->id) }}"
                                           class="flex flex-wrap items-center gap-2">
                                         @csrf
@@ -227,11 +233,11 @@
                                     </form>
                                 </div>
                             @empty
-                                <div class="p-5 text-xs text-slate-400">Nenhum tipo cadastrado nesta categoria.</div>
+                                <div class="p-5 text-xs text-slate-400">Nenhuma subcategoria cadastrada nesta categoria.</div>
                             @endforelse
                         </div>
 
-                        <!-- Adicionar Novo Tipo diretamente no Card desta Categoria -->
+                        <!-- Adicionar Nova Subcategoria diretamente no Card desta Categoria -->
                         <div class="p-4 bg-slate-50/70 dark:bg-slate-950/40 border-t border-slate-100 dark:border-slate-800">
                             <form method="POST" action="{{ route('categories.store') }}" class="flex items-center gap-2">
                                 @csrf
@@ -239,7 +245,7 @@
                                 <input type="hidden" name="type" value="{{ $groupType->value }}">
                                 <input type="hidden" name="color" value="{{ $groupColor }}">
                                 <input type="text" name="name" required
-                                       placeholder="Novo tipo em {{ $groupName }} (ex: Gasolina)..."
+                                       placeholder="Nova subcategoria em {{ $groupName }}..."
                                        class="flex-1 rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs py-2 px-3 focus:border-emerald-500 focus:ring-emerald-500">
                                 <button type="submit"
                                         class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-500 text-white text-xs font-semibold transition shrink-0">

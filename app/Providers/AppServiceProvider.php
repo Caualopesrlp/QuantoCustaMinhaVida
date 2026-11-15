@@ -7,11 +7,13 @@ namespace App\Providers;
 use App\Models\User;
 use App\Repositories\CategoryRepository;
 use App\Repositories\Contracts\CategoryRepositoryInterface;
+use App\Repositories\Contracts\InvestmentRepositoryInterface;
 use App\Repositories\Contracts\RecurringTemplateRepositoryInterface;
 use App\Repositories\Contracts\TransactionRepositoryInterface;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use App\Repositories\Eloquent\EloquentRecurringTemplateRepository;
 use App\Repositories\Eloquent\EloquentTransactionRepository;
+use App\Repositories\Eloquent\InvestmentRepository;
 use App\Repositories\UserRepository;
 use App\Services\CategoryService;
 use App\Strategies\Contracts\BudgetRuleCalculatorInterface;
@@ -25,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(CategoryRepositoryInterface::class, CategoryRepository::class);
+        $this->app->bind(InvestmentRepositoryInterface::class, InvestmentRepository::class);
         $this->app->bind(RecurringTemplateRepositoryInterface::class, EloquentRecurringTemplateRepository::class);
         $this->app->bind(TransactionRepositoryInterface::class, EloquentTransactionRepository::class);
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
