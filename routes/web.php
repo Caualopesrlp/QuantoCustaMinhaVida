@@ -83,6 +83,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('categories.expense-types.destroy');
     Route::patch('/categorias/regra-orcamento', [CategoryController::class, 'updateBudgetRule'])
         ->name('categories.budget-rule.update');
+
+    // Assistente Financeiro IA
+    Route::prefix('chat-ai')->name('chat-ai.')->group(function () {
+        Route::get('/history', [\App\Http\Controllers\ChatAiController::class, 'history'])->name('history');
+        Route::post('/send', [\App\Http\Controllers\ChatAiController::class, 'send'])->name('send');
+        Route::post('/clear', [\App\Http\Controllers\ChatAiController::class, 'clear'])->name('clear');
+        Route::post('/undo/{messageId}', [\App\Http\Controllers\ChatAiController::class, 'undo'])
+            ->whereNumber('messageId')
+            ->name('undo');
+    });
 });
 
 // Painel Admin & Gestão de Usuários

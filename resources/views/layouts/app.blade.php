@@ -56,6 +56,9 @@
             <main class="flex-1">
                 {{ $slot }}
             </main>
+
+            <!-- Widget Global do Assistente IA -->
+            <x-ai-chat-widget />
         </div>
     </body>
 </html>
