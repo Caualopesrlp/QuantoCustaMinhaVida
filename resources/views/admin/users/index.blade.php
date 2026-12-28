@@ -26,7 +26,7 @@
                     </div>
                     <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Painel Admin &amp; Gestão de Usuários</h1>
                     <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                        Cadastre novos usuários no QuantoCustaMinhaVida e redefina senhas esquecidas para a senha temporária padrão (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-emerald-600 dark:text-emerald-400 font-semibold">{{ $defaultPassword }}</code>).
+                        Crie contas e redefina senhas sem depender de envio de e-mail.
                     </p>
                 </div>
 
@@ -45,40 +45,40 @@
             <!-- Formulário de Cadastro de Novo Usuário -->
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-5 sm:p-6">
                 <h2 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-4">Cadastrar Novo Usuário</h2>
+                <p class="mb-4 text-sm text-slate-600 dark:text-slate-400">
+                    A senha temporária será aleatória e única, a menos que <code>ADMIN_DEFAULT_USER_PASSWORD</code> esteja configurada. Passe-a ao usuário por um canal privado; ele verá um aviso para trocá-la no perfil.
+                </p>
+                @if (config('auth.admin_default_user_password'))
+                    <p class="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
+                        A senha configurada é compartilhada entre contas. Qualquer pessoa que a conheça e saiba o e-mail de outro usuário pode tentar acessar a conta dele.
+                    </p>
+                @endif
 
                 <form method="POST" action="{{ route('admin.users.store') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-end">
                     @csrf
                     <div class="sm:col-span-3">
-                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Nome Completo</label>
-                        <input type="text" name="name" value="{{ old('name') }}" required placeholder="Ex: Maria Souza"
+                        <label for="admin-user-name" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Nome Completo</label>
+                        <input id="admin-user-name" type="text" name="name" value="{{ old('name') }}" required placeholder="Ex: Maria Souza"
                                class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:border-emerald-500 focus:ring-emerald-500">
                     </div>
 
                     <div class="sm:col-span-3">
-                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">E-mail</label>
-                        <input type="email" name="email" value="{{ old('email') }}" required placeholder="usuario@exemplo.com"
+                        <label for="admin-user-email" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">E-mail</label>
+                        <input id="admin-user-email" type="email" name="email" value="{{ old('email') }}" required placeholder="usuario@exemplo.com"
                                class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:border-emerald-500 focus:ring-emerald-500">
                     </div>
 
                     <div class="sm:col-span-2">
-                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Perfil (Role)</label>
-                        <select name="role" class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:border-emerald-500 focus:ring-emerald-500">
+                        <label for="admin-user-role" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Perfil (Role)</label>
+                        <select id="admin-user-role" name="role" class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:border-emerald-500 focus:ring-emerald-500">
                             <option value="user" @selected(old('role') === 'user')>Usuário Padrão</option>
                             <option value="admin" @selected(old('role') === 'admin')>Administrador</option>
                         </select>
                     </div>
 
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
-                            Senha Inicial <span class="text-[10px] font-normal text-slate-400">(opcional)</span>
-                        </label>
-                        <input type="text" name="password" placeholder="Padrão: {{ $defaultPassword }}"
-                               class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:border-emerald-500 focus:ring-emerald-500">
-                    </div>
-
-                    <div class="sm:col-span-2">
+                    <div class="sm:col-span-4">
                         <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-xs transition">
-                            Criar Usuário
+                            Criar conta e gerar senha
                         </button>
                     </div>
                 </form>
@@ -88,7 +88,7 @@
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
                 <div class="px-5 py-4 bg-slate-900 dark:bg-slate-800/90 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
                     <span class="font-bold text-sm uppercase tracking-wider">Usuários Cadastrados ({{ $users->count() }})</span>
-                    <span class="text-xs text-slate-300">Senha padrão de reset: <code class="font-mono text-emerald-300">{{ $defaultPassword }}</code></span>
+                    <span class="text-xs text-slate-300">A senha temporária aparece uma vez após criar ou redefinir.</span>
                 </div>
 
                 <div class="overflow-x-auto">
@@ -130,12 +130,12 @@
                                     </td>
                                     <td class="px-5 py-3.5 text-right whitespace-nowrap">
                                         <form method="POST" action="{{ route('admin.users.reset-password', $u->id) }}"
-                                              onsubmit="return confirm('Redefinir a senha de {{ addslashes($u->name) }} ({{ $u->email }}) para a senha padrão {{ $defaultPassword }}?')"
+                                              onsubmit="return confirm('Gerar uma nova senha temporária para {{ addslashes($u->email) }}?')"
                                               class="inline-block">
                                             @csrf
                                             <button type="submit"
                                                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-semibold transition">
-                                                Resetar Senha ({{ $defaultPassword }})
+                                                Redefinir senha
                                             </button>
                                         </form>
                                     </td>

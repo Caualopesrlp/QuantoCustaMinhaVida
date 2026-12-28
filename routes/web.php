@@ -6,11 +6,13 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AnnualInvestmentController;
 use App\Http\Controllers\AnnualSummaryController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ChatAiController;
 use App\Http\Controllers\MonthlyDashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecurringTemplateController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 
 // Healthcheck leve que tambem mantem o banco (Supabase) ativo quando pingado por UptimeRobot / Cron-Job.org
@@ -19,7 +21,9 @@ Route::get('/health/db', function () {
         DB::select('SELECT 1');
 
         return response()->json(['status' => 'ok'], 200);
-    } catch (\Throwable $e) {
+    } catch (Throwable $e) {
+        Log::warning('Database health check failed.', ['exception' => $e::class]);
+
         return response()->json(['status' => 'error'], 500);
     }
 })->name('health.db');
@@ -30,7 +34,7 @@ Route::get('/', function () {
         : redirect()->route('login');
 });
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [MonthlyDashboardController::class, 'index'])->name('dashboard');
     Route::get('/financas/{year?}/{month?}', [MonthlyDashboardController::class, 'index'])
         ->whereNumber(['year', 'month'])
@@ -98,10 +102,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Assistente Financeiro IA
     Route::prefix('chat-ai')->name('chat-ai.')->group(function () {
-        Route::get('/history', [\App\Http\Controllers\ChatAiController::class, 'history'])->name('history');
-        Route::post('/send', [\App\Http\Controllers\ChatAiController::class, 'send'])->name('send');
-        Route::post('/clear', [\App\Http\Controllers\ChatAiController::class, 'clear'])->name('clear');
-        Route::post('/undo/{messageId}', [\App\Http\Controllers\ChatAiController::class, 'undo'])
+        Route::get('/history', [ChatAiController::class, 'history'])->name('history');
+        Route::post('/send', [ChatAiController::class, 'send'])->name('send');
+        Route::post('/consent', [ChatAiController::class, 'updateConsent'])->name('consent.update');
+        Route::post('/clear', [ChatAiController::class, 'clear'])->name('clear');
+        Route::post('/confirm/{messageId}', [ChatAiController::class, 'confirm'])
+            ->whereNumber('messageId')
+            ->name('confirm');
+        Route::post('/cancel/{messageId}', [ChatAiController::class, 'cancel'])
+            ->whereNumber('messageId')
+            ->name('cancel');
+        Route::post('/undo/{messageId}', [ChatAiController::class, 'undo'])
             ->whereNumber('messageId')
             ->name('undo');
     });

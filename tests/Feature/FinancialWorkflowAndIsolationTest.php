@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Enums\CategoryType;
+use App\Models\RecurringTemplate;
+use App\Models\Transaction;
 use App\Models\User;
-use App\Services\AdminUserService;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -51,6 +53,10 @@ class FinancialWorkflowAndIsolationTest extends TestCase
         // Reabrir o mês injeta o novo item faltante do molde sem duplicar o primeiro
         $this->actingAs($user)->get(route('dashboard.monthly', ['year' => 2026, 'month' => 10]))->assertOk();
         $this->assertSame(2, $user->transactions()->where('year', 2026)->where('month', 10)->count());
+        $this->actingAs($user)
+            ->post(route('dashboard.generate-recurring', ['year' => 2026, 'month' => 10]))
+            ->assertRedirect(route('dashboard.monthly', ['year' => 2026, 'month' => 10]));
+        $this->assertSame(2, $user->transactions()->where('year', 2026)->where('month', 10)->count());
 
         // Registra gasto variável individual e aporte de investimento
         $this->actingAs($user)->post(route('transactions.store'), [
@@ -85,9 +91,9 @@ class FinancialWorkflowAndIsolationTest extends TestCase
         // Verifica tela independente de Investimentos (/investimentos)
         $investmentsResponse = $this->actingAs($user)->get(route('investments.annual', ['year' => 2026]));
         $investmentsResponse->assertOk();
-        $investmentsResponse->assertSee('Carteira de Investimentos (2026)');
-        $investmentsResponse->assertSee('R$ 333,00');
-        $investmentsResponse->assertSee('CDB Nubank (100% CDI)');
+        $investmentsResponse->assertSee('Módulo de Investimentos (2026)');
+        $investmentsResponse->assertSee('R$ 0,00');
+        $investmentsResponse->assertDontSee('CDB Nubank (100% CDI)');
 
         // Verifica tela independente de Resumo Anual (/ano)
         $annualSummaryResponse = $this->actingAs($user)->get(route('annual.summary', ['year' => 2026]));
@@ -95,6 +101,106 @@ class FinancialWorkflowAndIsolationTest extends TestCase
         $annualSummaryResponse->assertSee('Resumo Anual (2026)');
         $annualSummaryResponse->assertSee('R$ 1.011,25');
         $annualSummaryResponse->assertSee('R$ 442,35');
+    }
+
+    public function test_investment_can_be_saved_and_synced_only_to_the_owners_investment_category(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $ownInvestmentCategory = $user->categories()
+            ->where('type', CategoryType::Investment->value)
+            ->firstOrFail();
+        $foreignInvestmentCategory = $otherUser->categories()
+            ->where('type', CategoryType::Investment->value)
+            ->firstOrFail();
+
+        $this->actingAs($user)
+            ->post(route('investments.store'), [
+                'name' => 'CDB de teste',
+                'asset_type' => 'Renda Fixa',
+                'amount' => '500,00',
+                'date' => '2026-12-10',
+                'sync_monthly' => '1',
+                'category_id' => $ownInvestmentCategory->id,
+            ])
+            ->assertRedirect(route('investments.annual', ['year' => 2026]));
+
+        $this->assertDatabaseHas('investments', [
+            'user_id' => $user->id,
+            'name' => 'CDB de teste',
+            'amount_cents' => 50000,
+        ]);
+        $this->assertDatabaseHas('transactions', [
+            'user_id' => $user->id,
+            'category_id' => $ownInvestmentCategory->id,
+            'amount_cents' => 50000,
+            'year' => 2026,
+            'month' => 12,
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('investments.store'), [
+                'name' => 'Categoria alheia',
+                'asset_type' => 'Renda Fixa',
+                'amount' => '25,00',
+                'date' => '2026-12-11',
+                'sync_monthly' => '1',
+                'category_id' => $foreignInvestmentCategory->id,
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('investments', ['name' => 'Categoria alheia']);
+        $this->assertDatabaseMissing('transactions', [
+            'user_id' => $user->id,
+            'category_id' => $foreignInvestmentCategory->id,
+        ]);
+    }
+
+    public function test_investment_rejects_zero_or_invalid_amounts(): void
+    {
+        $user = User::factory()->create();
+
+        foreach (['0,00', 'abc'] as $amount) {
+            $this->actingAs($user)
+                ->from(route('investments.annual', ['year' => 2026]))
+                ->post(route('investments.store'), [
+                    'name' => 'Aporte inválido',
+                    'asset_type' => 'Renda Fixa',
+                    'amount' => $amount,
+                    'date' => '2026-12-10',
+                ])
+                ->assertSessionHasErrors('amount');
+        }
+
+        $this->assertDatabaseMissing('investments', ['name' => 'Aporte inválido']);
+    }
+
+    public function test_database_rejects_duplicate_recurring_transactions_for_the_same_month(): void
+    {
+        $user = User::factory()->create();
+        $category = $user->categories()->where('name', 'Salário')->firstOrFail();
+        $template = RecurringTemplate::query()->create([
+            'user_id' => $user->id,
+            'category_id' => $category->id,
+            'description' => 'Salário',
+            'amount_cents' => 100000,
+            'is_active' => true,
+        ]);
+        $transaction = [
+            'user_id' => $user->id,
+            'category_id' => $category->id,
+            'recurring_template_id' => $template->id,
+            'year' => 2026,
+            'month' => 12,
+            'occurred_on' => '2026-12-01',
+            'description' => 'Salário',
+            'amount_cents' => 100000,
+        ];
+
+        Transaction::query()->create($transaction);
+
+        $this->expectException(QueryException::class);
+        Transaction::query()->create($transaction);
     }
 
     public function test_user_can_create_custom_main_categories_and_types(): void
@@ -185,10 +291,8 @@ class FinancialWorkflowAndIsolationTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_admin_can_create_users_and_reset_passwords_to_12345678_while_non_admin_is_blocked(): void
+    public function test_admin_can_create_and_reset_users_without_email_while_non_admin_is_blocked(): void
     {
-        $this->assertSame('12345678', AdminUserService::DEFAULT_TEMP_PASSWORD);
-
         $regularUser = User::factory()->create([
             'role' => 'user',
             'is_admin' => false,
@@ -210,6 +314,8 @@ class FinancialWorkflowAndIsolationTest extends TestCase
             ->assertOk()
             ->assertSee('Painel Admin & Gestão de Usuários');
 
+        config(['auth.admin_default_user_password' => 'pilot-temporary-password']);
+
         // Admin cria novo usuário
         $this->actingAs($adminUser)
             ->post(route('admin.users.store'), [
@@ -217,19 +323,51 @@ class FinancialWorkflowAndIsolationTest extends TestCase
                 'email' => 'novo@quantocustaminhavida.com',
                 'role' => 'user',
             ])
-            ->assertRedirect(route('admin.users.index'));
+            ->assertRedirect(route('admin.users.index'))
+            ->assertSessionHas('status', fn (string $status): bool => str_contains($status, 'pilot-temporary-password'));
 
         $createdUser = User::where('email', 'novo@quantocustaminhavida.com')->firstOrFail();
-        $this->assertTrue(Hash::check('12345678', $createdUser->password));
+        $this->assertTrue(Hash::check('pilot-temporary-password', $createdUser->password));
+        $this->assertTrue($createdUser->password_change_recommended);
 
-        // Altera a senha do usuário e depois usa o reset do Admin para voltar para 12345678
-        $createdUser->update(['password' => Hash::make('OutraSenha999!')]);
-        $this->assertFalse(Hash::check('12345678', $createdUser->fresh()->password));
+        $originalPasswordHash = $createdUser->password;
 
         $this->actingAs($adminUser)
             ->post(route('admin.users.reset-password', $createdUser->id))
-            ->assertRedirect(route('admin.users.index'));
+            ->assertRedirect(route('admin.users.index'))
+            ->assertSessionHas('status', fn (string $status): bool => str_contains($status, 'pilot-temporary-password'));
 
-        $this->assertTrue(Hash::check('12345678', $createdUser->fresh()->password));
+        $this->assertNotSame($originalPasswordHash, $createdUser->fresh()->password);
+        $this->assertTrue(Hash::check('pilot-temporary-password', $createdUser->fresh()->password));
+        $this->assertTrue($createdUser->fresh()->password_change_recommended);
+    }
+
+    public function test_admin_bootstrap_command_promotes_only_the_named_existing_account(): void
+    {
+        $target = User::factory()->create(['role' => 'user', 'is_admin' => false]);
+        $existingAdmin = User::factory()->create(['role' => 'admin', 'is_admin' => true]);
+        $targetPasswordHash = $target->password;
+
+        $this->artisan('users:promote-admin', [
+            'email' => $target->email,
+            '--force' => true,
+        ])->assertExitCode(0);
+
+        $this->assertDatabaseHas('users', [
+            'id' => $target->id,
+            'role' => 'admin',
+            'is_admin' => true,
+            'password' => $targetPasswordHash,
+        ]);
+        $this->assertDatabaseHas('users', [
+            'id' => $existingAdmin->id,
+            'role' => 'admin',
+            'is_admin' => true,
+        ]);
+
+        $this->artisan('users:promote-admin', [
+            'email' => 'missing@example.com',
+            '--force' => true,
+        ])->assertExitCode(1);
     }
 }

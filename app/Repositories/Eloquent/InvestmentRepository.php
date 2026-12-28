@@ -25,7 +25,7 @@ class InvestmentRepository implements InvestmentRepositoryInterface
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function create(array $data): Investment
     {
@@ -33,7 +33,7 @@ class InvestmentRepository implements InvestmentRepositoryInterface
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function update(Investment $investment, array $data): bool
     {
@@ -50,6 +50,14 @@ class InvestmentRepository implements InvestmentRepositoryInterface
         return Investment::query()
             ->where('user_id', $userId)
             ->where('id', $id)
+            ->first();
+    }
+
+    public function findByTransactionForUser(int $userId, int $transactionId): ?Investment
+    {
+        return Investment::query()
+            ->where('user_id', $userId)
+            ->where('transaction_id', $transactionId)
             ->first();
     }
 }

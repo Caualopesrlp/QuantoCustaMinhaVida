@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\AdminUserService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Str;
 
 class UserController extends Controller
 {
@@ -23,32 +24,34 @@ class UserController extends Controller
 
         return view('admin.users.index', [
             'users' => $users,
-            'defaultPassword' => AdminUserService::DEFAULT_TEMP_PASSWORD,
         ]);
     }
 
     public function store(StoreAdminUserRequest $request): RedirectResponse
     {
-        $validated = $request->validated();
-        $usedDefaultPassword = empty(trim((string) ($validated['password'] ?? '')));
-
-        $user = $this->adminUserService->createUser($validated);
-
-        $passwordInfo = $usedDefaultPassword
-            ? ' (Senha inicial padrão: ' . AdminUserService::DEFAULT_TEMP_PASSWORD . ')'
-            : '';
+        $temporaryPassword = $this->adminUserService->temporaryPassword();
+        $user = $this->adminUserService->createUser([
+            ...$request->validated(),
+            'password' => $temporaryPassword,
+            'password_change_recommended' => true,
+        ]);
 
         return redirect()
             ->route('admin.users.index')
-            ->with('status', "Usuário {$user->name} ({$user->email}) cadastrado com sucesso.{$passwordInfo}");
+            ->with('status', "Conta de {$user->name} criada. Senha temporária: {$temporaryPassword}. Passe-a ao usuário por um canal privado.");
     }
 
     public function resetPassword(User $user): RedirectResponse
     {
-        $tempPassword = $this->adminUserService->resetPassword($user);
+        $temporaryPassword = $this->adminUserService->temporaryPassword();
+        $user->forceFill([
+            'password' => $temporaryPassword,
+            'password_change_recommended' => true,
+            'remember_token' => Str::random(60),
+        ])->save();
 
         return redirect()
             ->route('admin.users.index')
-            ->with('status', "Senha de {$user->name} ({$user->email}) redefinida para a senha padrão: {$tempPassword}");
+            ->with('status', "Senha temporária de {$user->email}: {$temporaryPassword}. Passe-a ao usuário por um canal privado.");
     }
 }

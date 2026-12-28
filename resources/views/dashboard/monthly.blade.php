@@ -337,15 +337,15 @@
                                                     @method('PUT')
                                                     <input type="hidden" name="category_id" value="{{ $cat->id }}">
                                                     <div class="sm:col-span-4">
-                                                        <input type="text" name="description" value="{{ $tx->description }}" required
+                                                        <input type="text" name="description" value="{{ $tx->description }}" required aria-label="Descrição do lançamento"
                                                                class="w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs py-1.5" placeholder="Descrição">
                                                     </div>
                                                     <div class="sm:col-span-3">
-                                                        <input type="text" name="amount" value="{{ Money::format($tx->amount_cents, false) }}" required
+                                                        <input type="text" name="amount" value="{{ Money::format($tx->amount_cents, false) }}" required aria-label="Valor do lançamento em reais"
                                                                class="w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs py-1.5" placeholder="Valor (R$)">
                                                     </div>
                                                     <div class="sm:col-span-3">
-                                                        <input type="text" name="notes" value="{{ $tx->notes }}"
+                                                        <input type="text" name="notes" value="{{ $tx->notes }}" aria-label="Observação do lançamento"
                                                                class="w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs py-1.5" placeholder="Obs.">
                                                     </div>
                                                     <div class="sm:col-span-2 flex items-center gap-1.5 justify-end">
@@ -390,8 +390,8 @@
                     <input type="hidden" name="month" value="{{ $month }}">
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Categoria / Tipo</label>
-                        <select name="category_id" x-model="selectedCategoryId" @change="onCategoryChange()" required
+                        <label for="transaction-category-id" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Categoria / Tipo</label>
+                        <select id="transaction-category-id" name="category_id" x-model="selectedCategoryId" @change="onCategoryChange()" required
                                 class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:ring-emerald-500">
                             @foreach($categoriesByGroup as $groupName => $groupItems)
                                 <optgroup label="{{ $groupName }}">
@@ -406,30 +406,30 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Descrição</label>
-                        <input type="text" name="description" x-model="defaultDescription" required
+                        <label for="transaction-description" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Descrição</label>
+                        <input id="transaction-description" type="text" name="description" x-model="defaultDescription" required
                                placeholder="Ex: Salário, Aluguel, Mercado, CDB Nubank..."
                                class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:ring-emerald-500">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Valor (R$)</label>
-                            <input type="text" name="amount" required
+                            <label for="transaction-amount" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Valor (R$)</label>
+                            <input id="transaction-amount" type="text" name="amount" required
                                    placeholder="Ex: 150,00"
                                    class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:ring-emerald-500">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Data (Opcional)</label>
-                            <input type="date" name="occurred_on"
+                            <label for="transaction-occurred-on" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Data (Opcional)</label>
+                            <input id="transaction-occurred-on" type="date" name="occurred_on"
                                    value="{{ sprintf('%04d-%02d-01', $year, $month) }}"
                                    class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:ring-emerald-500">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Observação (Opcional)</label>
-                        <input type="text" name="notes"
+                        <label for="transaction-notes" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Observação (Opcional)</label>
+                        <input id="transaction-notes" type="text" name="notes"
                                placeholder="Ex: CDB 100% CDI, Compra mensal..."
                                class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:ring-emerald-500">
                     </div>
@@ -471,10 +471,10 @@
                     <input type="hidden" name="redirect_to" value="{{ url()->current() }}">
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
+                        <label for="monthly-subcategory-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
                             Nome da Subcategoria
                         </label>
-                        <input type="text" name="name" required placeholder="Ex: Dividendos, IPVA, Seguro, Consultoria..."
+                        <input id="monthly-subcategory-name" type="text" name="name" required placeholder="Ex: Dividendos, IPVA, Seguro, Consultoria..."
                                class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:ring-emerald-500">
                     </div>
 

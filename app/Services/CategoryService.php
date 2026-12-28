@@ -325,7 +325,7 @@ class CategoryService
     }
 
     /**
-     * @param array{group_name?: string, name: string, color?: string, icon?: string, type?: string, sort_order?: int, is_active?: bool} $data
+     * @param  array{group_name?: string, name: string, color?: string, icon?: string, type?: string, sort_order?: int, is_active?: bool}  $data
      */
     public function updateForUser(User $user, int $categoryId, array $data): Category
     {
@@ -358,7 +358,7 @@ class CategoryService
     /**
      * Atualiza o nome, cor e/ou natureza financeira de todo um Bloco / Categoria Principal.
      *
-     * @param array{new_group_name: string, type: string, color?: string} $data
+     * @param  array{new_group_name: string, type: string, color?: string}  $data
      */
     public function updateGroupForUser(User $user, string $oldGroupName, array $data): void
     {
@@ -423,7 +423,7 @@ class CategoryService
     }
 
     /**
-     * @param array{name: string} $data
+     * @param  array{name: string}  $data
      */
     public function createExpenseTypeForUser(User $user, int $categoryId, array $data): ExpenseType
     {
@@ -438,7 +438,7 @@ class CategoryService
     }
 
     /**
-     * @param array{name: string} $data
+     * @param  array{name: string}  $data
      */
     public function updateExpenseTypeForUser(User $user, int $expenseTypeId, array $data): ExpenseType
     {

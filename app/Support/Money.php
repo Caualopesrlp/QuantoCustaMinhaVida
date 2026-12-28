@@ -50,10 +50,10 @@ final class Money
         $formatted = number_format($abs, 2, ',', '.');
 
         if (! $withSymbol) {
-            return ($isNegative ? '-' : '') . $formatted;
+            return ($isNegative ? '-' : '').$formatted;
         }
 
-        return ($isNegative ? '-R$ ' : 'R$ ') . $formatted;
+        return ($isNegative ? '-R$ ' : 'R$ ').$formatted;
     }
 
     /**

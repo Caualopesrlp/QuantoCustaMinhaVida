@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Ai;
 
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -12,7 +13,9 @@ use RuntimeException;
 class GeminiService
 {
     private string $apiKey;
+
     private string $model;
+
     private string $baseUrl;
 
     // Modelos com suporte oficial a generateContent em ordem de prioridade de fallback
@@ -36,8 +39,8 @@ class GeminiService
     }
 
     /**
-     * @param array<int, array{role: string, parts: array<int, mixed>}> $contents
-     * @param array<int, mixed> $tools
+     * @param  array<int, array{role: string, parts: array<int, mixed>}>  $contents
+     * @param  array<int, mixed>  $tools
      * @return array<string, mixed>
      */
     public function generateContent(array $contents, array $tools = [], ?string $systemInstruction = null): array
@@ -81,9 +84,9 @@ class GeminiService
                 $response = Http::withHeaders([
                     'Content-Type' => 'application/json',
                 ])
-                ->connectTimeout(15)
-                ->timeout(45)
-                ->post($url, $payload);
+                    ->connectTimeout(15)
+                    ->timeout(45)
+                    ->post($url, $payload);
 
                 if ($response->successful()) {
                     return (array) $response->json();
@@ -91,24 +94,35 @@ class GeminiService
 
                 $status = $response->status();
                 $body = $response->json();
-                $msg = $body['error']['message'] ?? $response->body();
+                $msg = $this->redactApiKey((string) ($body['error']['message'] ?? $response->body()));
 
                 Log::warning("Gemini API retornou {$status} no modelo {$candidateModel}: {$msg}");
 
                 // Se for sobrecarga temporária do Google (503) ou 404, tenta o próximo modelo da lista
                 if ($status === 503 || $status === 404 || $status === 429) {
                     $lastError = $msg;
+
                     continue;
                 }
 
                 throw new RuntimeException("Erro da API Gemini ({$status}): {$msg}");
-            } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            } catch (ConnectionException $e) {
                 Log::warning("Timeout na conexão com o modelo {$candidateModel}, tentando próximo modelo...");
-                $lastError = $e->getMessage();
+                $lastError = $this->redactApiKey($e->getMessage());
+
                 continue;
             }
         }
 
-        throw new RuntimeException('Todos os modelos do Gemini falharam ou estão sobrecarregados: ' . $lastError);
+        throw new RuntimeException('Todos os modelos do Gemini falharam ou estão sobrecarregados: '.$lastError);
+    }
+
+    private function redactApiKey(string $message): string
+    {
+        if ($this->apiKey === '') {
+            return $message;
+        }
+
+        return str_replace($this->apiKey, '[REDACTED]', $message);
     }
 }

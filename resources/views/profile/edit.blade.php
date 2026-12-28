@@ -28,6 +28,12 @@
 
             <div class="p-6 sm:p-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs rounded-2xl transition-colors">
                 <div class="max-w-xl">
+                    @include('profile.partials.update-ai-consent-form')
+                </div>
+            </div>
+
+            <div class="p-6 sm:p-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs rounded-2xl transition-colors">
+                <div class="max-w-xl">
                     @include('profile.partials.delete-user-form')
                 </div>
             </div>

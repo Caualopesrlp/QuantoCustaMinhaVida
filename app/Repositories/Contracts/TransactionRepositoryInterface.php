@@ -31,12 +31,12 @@ interface TransactionRepositoryInterface
     public function countForCategory(int $userId, int $categoryId): int;
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function create(array $data): Transaction;
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function update(Transaction $transaction, array $data): Transaction;
 

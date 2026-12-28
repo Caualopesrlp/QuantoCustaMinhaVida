@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Factories\RecurringTransactionFactory;
+use App\Models\User;
 use App\Repositories\Contracts\RecurringTemplateRepositoryInterface;
 use App\Repositories\Contracts\TransactionRepositoryInterface;
 use Illuminate\Support\Facades\DB;
@@ -25,12 +26,9 @@ class MonthlyBudgetService
      */
     public function ensureMonthInitialized(int $userId, int $year, int $month): int
     {
-        $activeTemplates = $this->recurringTemplateRepository->getAllByUser($userId, onlyActive: true);
-        if ($activeTemplates->isEmpty()) {
-            return 0;
-        }
-
-        return DB::transaction(function () use ($activeTemplates, $userId, $year, $month): int {
+        return DB::transaction(function () use ($userId, $year, $month): int {
+            User::query()->whereKey($userId)->lockForUpdate()->firstOrFail();
+            $activeTemplates = $this->recurringTemplateRepository->getAllByUser($userId, onlyActive: true);
             $createdCount = 0;
 
             foreach ($activeTemplates as $template) {

@@ -10,23 +10,21 @@ use App\Models\User;
 use App\Services\SpreadsheetImportService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 
 class ImportFinanceSpreadsheetCommand extends Command
 {
     protected $signature = 'finance:import
-                            {file=Finanças.xlsx : Caminho do arquivo .xlsx}
-                            {--email= : E-mail do usuário destino}
-                            {--name=Cauã Lopes : Nome do usuário caso precise ser criado}
-                            {--password=password : Senha inicial caso o usuário seja criado}
-                            {--fresh : Remove transações e moldes recorrentes existentes do usuário antes de reimportar}';
+                            {file : Caminho do arquivo .xlsx}
+                            {--email= : E-mail exato do usuário destino}
+                            {--fresh : Remove transações e moldes recorrentes existentes antes de reimportar}
+                            {--force : Confirma a remoção solicitada com --fresh}';
 
-    protected $description = 'Importa os dados da planilha Finanças.xlsx localmente para a conta de um usuário sem expor dados no código-fonte';
+    protected $description = 'Importa uma planilha .xlsx local para a conta existente de um usuário';
 
     public function handle(SpreadsheetImportService $importService): int
     {
         $fileArg = (string) $this->argument('file');
-        $filePath = str_starts_with($fileArg, '/') ? $fileArg : base_path($fileArg);
+        $filePath = is_file($fileArg) ? $fileArg : base_path($fileArg);
 
         if (! is_file($filePath)) {
             $this->error("Arquivo não encontrado em: {$filePath}");
@@ -35,30 +33,35 @@ class ImportFinanceSpreadsheetCommand extends Command
         }
 
         $email = (string) ($this->option('email') ?: '');
-        $user = $email !== ''
-            ? User::query()->where('email', $email)->first()
-            : User::query()->first();
+        if ($email === '') {
+            $this->error('Informe --email com o endereço exato da conta que receberá os dados.');
 
+            return self::FAILURE;
+        }
+
+        $user = User::query()->where('email', $email)->first();
         if (! $user) {
-            $targetEmail = $email !== '' ? $email : 'caua@quantocustaminhavida.local';
-            $user = User::query()->create([
-                'name' => (string) $this->option('name'),
-                'email' => $targetEmail,
-                'password' => Hash::make((string) $this->option('password')),
-                'rule_needs_pct' => 50,
-                'rule_wants_pct' => 30,
-                'rule_investments_pct' => 20,
-            ]);
+            $this->error('Nenhuma conta encontrada para o endereço informado.');
 
-            $this->info("Usuário criado: {$user->name} <{$user->email}>");
-        } else {
-            $this->info("Importando para o usuário: {$user->name} <{$user->email}>");
+            return self::FAILURE;
+        }
+
+        $this->info("Importando para o usuário: {$user->name} <{$user->email}>");
+
+        if ((bool) $this->option('fresh') && ! (bool) $this->option('force') && ! $this->confirm(
+            'Isto removerá as transações e moldes recorrentes desta conta antes da importação. Continuar?'
+        )) {
+            $this->warn('Importação cancelada.');
+
+            return self::SUCCESS;
         }
 
         if ((bool) $this->option('fresh')) {
             $backupPath = $this->createSqliteBackupIfApplicable();
             if ($backupPath !== null) {
                 $this->info("Backup do SQLite criado em: {$backupPath}");
+            } elseif (config('database.default') !== 'sqlite') {
+                $this->warn('O banco não é SQLite; confirme que existe um backup externo antes de usar --fresh.');
             }
 
             [$deletedTransactions, $deletedTemplates, $result] = DB::transaction(function () use ($user, $importService, $filePath): array {
@@ -76,7 +79,7 @@ class ImportFinanceSpreadsheetCommand extends Command
 
         $this->info("Templates fixos (X26) importados: {$result['templates_imported']}");
         $this->info("Transações mensais importadas: {$result['transactions_imported']}");
-        $this->info('Meses processados: ' . implode(', ', $result['months_processed']));
+        $this->info('Meses processados: '.implode(', ', $result['months_processed']));
 
         return self::SUCCESS;
     }
@@ -92,7 +95,7 @@ class ImportFinanceSpreadsheetCommand extends Command
             return null;
         }
 
-        $backupPath = $dbPath . '.bak-' . now()->format('Ymd-His');
+        $backupPath = $dbPath.'.bak-'.now()->format('Ymd-His');
         if (! copy($dbPath, $backupPath)) {
             $this->warn("Não foi possível criar o backup automático em: {$backupPath}");
 

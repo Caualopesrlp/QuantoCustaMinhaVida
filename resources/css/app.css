@@ -5,3 +5,15 @@
 [x-cloak] {
     display: none !important;
 }
+
+button:disabled,
+input[type="submit"]:disabled,
+.request-pending {
+    pointer-events: none !important;
+    cursor: not-allowed !important;
+    opacity: 0.55 !important;
+    filter: grayscale(0.35) !important;
+    box-shadow: none !important;
+    transform: none !important;
+    transition: none !important;
+}

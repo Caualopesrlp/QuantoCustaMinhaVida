@@ -19,12 +19,12 @@ interface RecurringTemplateRepositoryInterface
     public function findByDescriptionAndCategory(int $userId, int $categoryId, string $description): ?RecurringTemplate;
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function create(array $data): RecurringTemplate;
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function update(RecurringTemplate $template, array $data): RecurringTemplate;
 

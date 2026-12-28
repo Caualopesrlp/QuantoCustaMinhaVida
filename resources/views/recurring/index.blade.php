@@ -51,13 +51,14 @@
                 <form method="POST" action="{{ route('recurring-templates.store') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-end">
                     @csrf
                     <div class="sm:col-span-3">
-                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Categoria / Tipo</label>
-                        <select name="category_id" required
+                        <label for="recurring-category-id" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Categoria / Tipo</label>
+                        <select id="recurring-category-id" name="category_id" required
                                 class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:border-emerald-500 focus:ring-emerald-500">
+                            <option value="" disabled @selected(old('category_id') === null)>Selecione uma categoria</option>
                             @foreach($categoriesByGroup as $groupName => $groupItems)
                                 <optgroup label="{{ $groupName }}">
                                     @foreach($groupItems as $cat)
-                                        <option value="{{ $cat->id }}">
+                                        <option value="{{ $cat->id }}" @selected((string) old('category_id') === (string) $cat->id)>
                                             {{ $cat->name }} ({{ $cat->type->shortLabel() }})
                                         </option>
                                     @endforeach
@@ -66,18 +67,18 @@
                         </select>
                     </div>
                     <div class="sm:col-span-3">
-                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Descrição</label>
-                        <input type="text" name="description" required placeholder="Ex: Salário, Aluguel..."
+                        <label for="recurring-description" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Descrição</label>
+                        <input id="recurring-description" type="text" name="description" required placeholder="Ex: Salário, Aluguel..."
                                class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:border-emerald-500 focus:ring-emerald-500">
                     </div>
                     <div class="sm:col-span-2">
-                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Valor Base (R$)</label>
-                        <input type="text" name="amount" required placeholder="180,00"
+                        <label for="recurring-amount" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Valor Base (R$)</label>
+                        <input id="recurring-amount" type="text" name="amount" required placeholder="180,00"
                                class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:border-emerald-500 focus:ring-emerald-500">
                     </div>
                     <div class="sm:col-span-2">
-                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Observação</label>
-                        <input type="text" name="notes" placeholder="Opcional"
+                        <label for="recurring-notes" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Observação</label>
+                        <input id="recurring-notes" type="text" name="notes" placeholder="Opcional"
                                class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:border-emerald-500 focus:ring-emerald-500">
                     </div>
                     <div class="sm:col-span-2">

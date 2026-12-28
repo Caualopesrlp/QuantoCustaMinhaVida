@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Repositories\Contracts\CategoryRepositoryInterface;
 use App\Repositories\Contracts\TransactionRepositoryInterface;
 use App\Support\Money;
+use Carbon\Carbon;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class TransactionService
@@ -91,10 +92,16 @@ class TransactionService
             }
         }
 
+        $date = ! empty($data['occurred_on'])
+            ? Carbon::parse($data['occurred_on'])
+            : null;
+
         return $this->transactionRepository->update($transaction, [
             'category_id' => $category->id,
             'expense_type_id' => $expenseTypeId,
-            'occurred_on' => ! empty($data['occurred_on']) ? $data['occurred_on'] : null,
+            'year' => $date?->year ?? $transaction->year,
+            'month' => $date?->month ?? $transaction->month,
+            'occurred_on' => $date?->toDateString(),
             'description' => trim($data['description']),
             'amount_cents' => Money::toCents($data['amount']),
             'notes' => isset($data['notes']) && trim((string) $data['notes']) !== '' ? trim((string) $data['notes']) : null,

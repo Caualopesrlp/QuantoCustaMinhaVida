@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreInvestmentRequest;
 use App\Services\InvestmentService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -28,18 +29,9 @@ class AnnualInvestmentController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreInvestmentRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'asset_type' => ['required', 'string', 'max:60'],
-            'institution' => ['nullable', 'string', 'max:100'],
-            'amount' => ['required', 'string'],
-            'date' => ['required', 'date'],
-            'notes' => ['nullable', 'string', 'max:500'],
-            'sync_monthly' => ['nullable', 'boolean'],
-            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
-        ]);
+        $validated = $request->validated();
 
         $this->investmentService->createForUser($request->user(), $validated);
 

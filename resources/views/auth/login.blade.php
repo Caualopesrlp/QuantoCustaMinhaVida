@@ -48,12 +48,9 @@
                             class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                             Senha
                         </label>
-                        @if (Route::has('password.request'))
-                            <a href="{{ route('password.request') }}"
-                                class="text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:underline">
-                                Esqueceu a senha?
-                            </a>
-                        @endif
+                        <span class="text-xs text-slate-500 dark:text-slate-400">
+                            Esqueceu a senha? Peça ao administrador para redefini-la.
+                        </span>
                     </div>
 
                     <div class="relative">
@@ -95,7 +92,8 @@
 
                 <div class="pt-2">
                     <button type="submit"
-                        class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                        data-loading-text="Entrando..."
+                        class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 enabled:hover:bg-emerald-500 enabled:active:bg-emerald-700 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
                         <span>Entrar no Painel</span>
                         <span>&rarr;</span>
                     </button>

@@ -24,6 +24,7 @@ class User extends Authenticatable
         'password',
         'role',
         'is_admin',
+        'password_change_recommended',
         'rule_needs_pct',
         'rule_wants_pct',
         'rule_investments_pct',
@@ -43,7 +44,8 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
+            'ai_data_consent_at' => 'datetime',
+            'password_change_recommended' => 'boolean',
             'password' => 'hashed',
             'is_admin' => 'boolean',
             'rule_needs_pct' => 'integer',

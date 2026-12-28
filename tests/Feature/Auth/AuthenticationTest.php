@@ -34,12 +34,32 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->post('/login', [
+        $response = $this->post('/login', [
             'email' => $user->email,
             'password' => 'wrong-password',
         ]);
 
         $this->assertGuest();
+        $response->assertSessionHasErrors([
+            'email' => 'Estas credenciais não correspondem aos nossos registros.',
+        ]);
+    }
+
+    public function test_users_can_access_the_app_without_email_verification(): void
+    {
+        $user = User::factory()->create(['email_verified_at' => null]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk();
+
+        $this->get('/verify-email')->assertNotFound();
+    }
+
+    public function test_email_password_recovery_routes_are_not_available(): void
+    {
+        $this->get('/forgot-password')->assertNotFound();
+        $this->get('/reset-password/unused-token')->assertNotFound();
     }
 
     public function test_users_can_logout(): void

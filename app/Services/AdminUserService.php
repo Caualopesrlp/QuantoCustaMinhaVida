@@ -7,12 +7,11 @@ namespace App\Services;
 use App\Models\User;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 class AdminUserService
 {
-    public const DEFAULT_TEMP_PASSWORD = '12345678';
-
     public function __construct(
         private readonly UserRepositoryInterface $userRepository,
     ) {}
@@ -25,8 +24,23 @@ class AdminUserService
         return $this->userRepository->getAll();
     }
 
+    public function temporaryPassword(): string
+    {
+        $configuredPassword = config('auth.admin_default_user_password');
+
+        if ($configuredPassword === null || $configuredPassword === '') {
+            return Str::random(24);
+        }
+
+        if (! is_string($configuredPassword) || mb_strlen($configuredPassword) < 8) {
+            throw new InvalidArgumentException('ADMIN_DEFAULT_USER_PASSWORD must contain at least 8 characters.');
+        }
+
+        return $configuredPassword;
+    }
+
     /**
-     * @param array{name: string, email: string, password?: ?string, role?: ?string, is_admin?: ?bool} $data
+     * @param  array{name: string, email: string, role?: ?string, is_admin?: ?bool, password?: string, password_change_recommended?: bool}  $data
      */
     public function createUser(array $data): User
     {
@@ -35,31 +49,17 @@ class AdminUserService
             : (! empty($data['is_admin']) ? 'admin' : 'user');
 
         $isAdmin = $role === 'admin' || ! empty($data['is_admin']);
-        $rawPassword = isset($data['password']) && trim((string) $data['password']) !== ''
-            ? trim((string) $data['password'])
-            : self::DEFAULT_TEMP_PASSWORD;
 
         return $this->userRepository->create([
             'name' => trim($data['name']),
             'email' => mb_strtolower(trim($data['email'])),
-            'password' => Hash::make($rawPassword),
+            'password' => $data['password'] ?? $this->temporaryPassword(),
             'role' => $isAdmin ? 'admin' : 'user',
             'is_admin' => $isAdmin,
+            'password_change_recommended' => ! empty($data['password_change_recommended']),
             'rule_needs_pct' => 50,
             'rule_wants_pct' => 30,
             'rule_investments_pct' => 20,
         ]);
-    }
-
-    /**
-     * Redefine a senha do usuário para a senha padrão (12345678).
-     */
-    public function resetPassword(User $user, string $defaultPassword = self::DEFAULT_TEMP_PASSWORD): string
-    {
-        $this->userRepository->update($user, [
-            'password' => Hash::make($defaultPassword),
-        ]);
-
-        return $defaultPassword;
     }
 }

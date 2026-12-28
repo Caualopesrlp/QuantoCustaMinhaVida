@@ -36,7 +36,7 @@ class MoneyAndBudgetStrategyTest extends TestCase
             'rule_investments_pct' => 20,
         ]);
 
-        $strategy = new CustomPercentageBudgetStrategy();
+        $strategy = new CustomPercentageBudgetStrategy;
 
         // Outubro/26 da planilha: Receita 1.011,25 | Fixas 205,00 | Variáveis (sem invest.) 108,88 | Investimento 333,00
         $result = $strategy->calculate(

@@ -42,7 +42,7 @@ class SpreadsheetImportService
     ) {}
 
     /**
-     * Importa o arquivo .xlsx no padrão da planilha Finanças.xlsx para a conta do usuário.
+     * Importa uma planilha .xlsx no formato esperado para a conta do usuário.
      *
      * @return array{templates_imported: int, transactions_imported: int, months_processed: array<int, string>}
      */
@@ -165,7 +165,7 @@ class SpreadsheetImportService
     }
 
     /**
-     * @param array<int, string> $sharedStrings
+     * @param  array<int, string>  $sharedStrings
      * @return array<int, array{section: string, raw_label: string, amount_cents: int, notes: ?string}>
      */
     private function extractSectionRows(string $sheetXml, array $sharedStrings): array
@@ -363,7 +363,7 @@ class SpreadsheetImportService
             $id = (string) $rel['Id'];
             $target = ltrim((string) $rel['Target'], '/');
             if (! str_starts_with($target, 'xl/')) {
-                $target = 'xl/' . $target;
+                $target = 'xl/'.$target;
             }
             $relMap[$id] = $target;
         }
@@ -392,7 +392,7 @@ class SpreadsheetImportService
     private function readEntryFromZip(string $filePath, string $entryName): ?string
     {
         if (class_exists(ZipArchive::class)) {
-            $zip = new ZipArchive();
+            $zip = new ZipArchive;
             if ($zip->open($filePath) === true) {
                 $content = $zip->getFromName($entryName);
                 $zip->close();

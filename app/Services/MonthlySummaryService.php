@@ -212,7 +212,7 @@ class MonthlySummaryService
     }
 
     /**
-     * @param Collection<int, Transaction> $transactions
+     * @param  Collection<int, Transaction>  $transactions
      */
     private function sumByType(Collection $transactions, CategoryType $type): int
     {
@@ -250,8 +250,8 @@ class MonthlySummaryService
     }
 
     /**
-     * @param Collection<int, Category> $groupCategories
-     * @param Collection<int, Transaction> $transactions
+     * @param  Collection<int, Category>  $groupCategories
+     * @param  Collection<int, Transaction>  $transactions
      * @return array<string, mixed>|null
      */
     private function buildBlockForGroup(

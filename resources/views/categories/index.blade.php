@@ -46,16 +46,16 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Categoria Principal</label>
-                                <select x-model="selectedIndex" class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:ring-emerald-500">
+                                <label for="subcategory-parent-category" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Categoria Principal</label>
+                                <select id="subcategory-parent-category" x-model="selectedIndex" class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:ring-emerald-500">
                                     @foreach($groupedCategories as $idx => $group)
                                         <option value="{{ $idx }}">{{ $group['group_name'] }} ({{ $group['type']->shortLabel() }})</option>
                                     @endforeach
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Nome da Subcategoria</label>
-                                <input type="text" name="name" required placeholder="Ex: Gasolina, Seguro, Academia..."
+                                <label for="subcategory-name" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Nome da Subcategoria</label>
+                                <input id="subcategory-name" type="text" name="name" required placeholder="Ex: Gasolina, Seguro, Academia..."
                                        class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:ring-emerald-500">
                             </div>
                         </div>
@@ -86,18 +86,18 @@
                         @csrf
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                             <div class="sm:col-span-2">
-                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Cor</label>
-                                <input type="color" name="color" value="#0d9488"
+                                <label for="category-color" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Cor</label>
+                                <input id="category-color" type="color" name="color" value="#0d9488"
                                        class="w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-1 cursor-pointer">
                             </div>
                             <div class="sm:col-span-5">
-                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Nome da Categoria</label>
-                                <input type="text" name="group_name" required placeholder="Ex: Veículo, Moradia..."
+                                <label for="category-group-name" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Nome da Categoria</label>
+                                <input id="category-group-name" type="text" name="group_name" required placeholder="Ex: Veículo, Moradia..."
                                        class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:ring-emerald-500">
                             </div>
                             <div class="sm:col-span-5">
-                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Natureza no Saldo</label>
-                                <select name="type" required class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:ring-emerald-500">
+                                <label for="category-type" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Natureza no Saldo</label>
+                                <select id="category-type" name="type" required class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:ring-emerald-500">
                                     @foreach($categoryTypes as $typeCase)
                                         <option value="{{ $typeCase->value }}">{{ $typeCase->natureLabel() }}</option>
                                     @endforeach
@@ -106,8 +106,8 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Subcategorias Iniciais (separadas por vírgula)</label>
-                            <input type="text" name="items" required placeholder="Ex: Gasolina, IPVA, Manutenção"
+                            <label for="category-items" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Subcategorias Iniciais (separadas por vírgula)</label>
+                            <input id="category-items" type="text" name="items" required placeholder="Ex: Gasolina, IPVA, Manutenção"
                                    class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:ring-emerald-500">
                         </div>
 
@@ -226,8 +226,8 @@
                                         @method('PUT')
                                         <input type="hidden" name="group_name" value="{{ $groupName }}">
                                         <input type="hidden" name="type" value="{{ $cat->type->value }}">
-                                        <input type="color" name="color" value="{{ $cat->color ?? $groupColor }}" class="w-8 h-8 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-0.5 cursor-pointer">
-                                        <input type="text" name="name" value="{{ $cat->name }}" required class="flex-1 min-w-[140px] rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs py-1.5">
+                                        <input type="color" name="color" value="{{ $cat->color ?? $groupColor }}" aria-label="Cor da subcategoria" class="w-8 h-8 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-0.5 cursor-pointer">
+                                        <input type="text" name="name" value="{{ $cat->name }}" required aria-label="Nome da subcategoria" class="flex-1 min-w-[140px] rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs py-1.5">
                                         <button type="submit" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold">Salvar</button>
                                         <button type="button" @click="editing = false" class="text-xs text-slate-500 px-1.5">✕</button>
                                     </form>
@@ -244,7 +244,7 @@
                                 <input type="hidden" name="group_name" value="{{ $groupName }}">
                                 <input type="hidden" name="type" value="{{ $groupType->value }}">
                                 <input type="hidden" name="color" value="{{ $groupColor }}">
-                                <input type="text" name="name" required
+                                <input type="text" name="name" required aria-label="Nova subcategoria em {{ $groupName }}"
                                        placeholder="Nova subcategoria em {{ $groupName }}..."
                                        class="flex-1 rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs py-2 px-3 focus:border-emerald-500 focus:ring-emerald-500">
                                 <button type="submit"
@@ -271,20 +271,20 @@
                     @method('PATCH')
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Necessidades / Fixas (%)</label>
-                        <input type="number" name="rule_needs_pct" min="0" max="100" value="{{ $user->rule_needs_pct }}" required
+                        <label for="rule-needs-pct" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Necessidades / Fixas (%)</label>
+                        <input id="rule-needs-pct" type="number" name="rule_needs_pct" min="0" max="100" value="{{ $user->rule_needs_pct }}" required
                                class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:ring-emerald-500">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Desejos / Variáveis (%)</label>
-                        <input type="number" name="rule_wants_pct" min="0" max="100" value="{{ $user->rule_wants_pct }}" required
+                        <label for="rule-wants-pct" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Desejos / Variáveis (%)</label>
+                        <input id="rule-wants-pct" type="number" name="rule_wants_pct" min="0" max="100" value="{{ $user->rule_wants_pct }}" required
                                class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:ring-emerald-500">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Investimentos (%)</label>
-                        <input type="number" name="rule_investments_pct" min="0" max="100" value="{{ $user->rule_investments_pct }}" required
+                        <label for="rule-investments-pct" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Investimentos (%)</label>
+                        <input id="rule-investments-pct" type="number" name="rule_investments_pct" min="0" max="100" value="{{ $user->rule_investments_pct }}" required
                                class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:ring-emerald-500">
                     </div>
 

@@ -18,7 +18,11 @@ class ProfileTest extends TestCase
             ->actingAs($user)
             ->get('/profile');
 
-        $response->assertOk();
+        $response
+            ->assertOk()
+            ->assertSee('Informações do perfil')
+            ->assertSee('Alterar senha')
+            ->assertSee('Excluir conta');
     }
 
     public function test_profile_information_can_be_updated(): void
@@ -40,25 +44,31 @@ class ProfileTest extends TestCase
 
         $this->assertSame('Test User', $user->name);
         $this->assertSame('test@example.com', $user->email);
-        $this->assertNull($user->email_verified_at);
     }
 
-    public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged(): void
+    public function test_temporary_password_notice_remains_until_the_user_changes_password(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['password_change_recommended' => true]);
 
-        $response = $this
-            ->actingAs($user)
-            ->patch('/profile', [
-                'name' => 'Test User',
-                'email' => $user->email,
-            ]);
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Você está usando uma senha temporária.')
+            ->assertSee(route('profile.edit').'#update-password');
 
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
+        $this->actingAs($user)
+            ->put(route('password.update'), [
+                'current_password' => 'password',
+                'password' => 'a-new-secure-password',
+                'password_confirmation' => 'a-new-secure-password',
+            ])
+            ->assertRedirect();
 
-        $this->assertNotNull($user->refresh()->email_verified_at);
+        $this->assertFalse($user->fresh()->password_change_recommended);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertDontSee('Você está usando uma senha temporária.');
     }
 
     public function test_user_can_delete_their_account(): void

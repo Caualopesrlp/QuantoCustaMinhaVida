@@ -229,7 +229,7 @@
         <div x-show="showModal" x-cloak
              class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
             <div @click.away="showModal = false"
-                 class="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-6 space-y-4">
+                 class="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 max-w-lg w-full max-h-[calc(100vh-2rem)] overflow-y-auto p-6 space-y-4">
                 <div class="flex items-center justify-between">
                     <h3 class="text-lg font-bold text-slate-900 dark:text-white">Registrar Novo Aporte</h3>
                     <button type="button" @click="showModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
@@ -239,15 +239,15 @@
                     @csrf
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Ativo / Aplicação</label>
-                        <input type="text" name="name" required placeholder="Ex: Tesouro Selic 2029, CDB Inter 100% CDI, MXRF11, Bitcoin..."
+                        <label for="investment-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Ativo / Aplicação</label>
+                        <input id="investment-name" type="text" name="name" required placeholder="Ex: Tesouro Selic 2029, CDB Inter 100% CDI, MXRF11, Bitcoin..."
                                class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-teal-500 focus:ring-teal-500">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Classe do Ativo</label>
-                            <select name="asset_type" required
+                            <label for="investment-asset-type" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Classe do Ativo</label>
+                            <select id="investment-asset-type" name="asset_type" required
                                     class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-teal-500 focus:ring-teal-500">
                                 <option value="Renda Fixa">Renda Fixa (CDB, Tesouro, LCI)</option>
                                 <option value="Ações">Ações</option>
@@ -260,34 +260,41 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Corretora / Banco</label>
-                            <input type="text" name="institution" placeholder="Ex: NuInvest, Rico, XP, Inter..."
+                            <label for="investment-institution" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Corretora / Banco</label>
+                            <input id="investment-institution" type="text" name="institution" placeholder="Ex: NuInvest, Rico, XP, Inter..."
                                    class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-teal-500 focus:ring-teal-500">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Valor Aportado (R$)</label>
-                            <input type="text" name="amount" required placeholder="Ex: 500,00"
+                            <label for="investment-amount" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Valor Aportado (R$)</label>
+                            <input id="investment-amount" type="text" name="amount" required placeholder="Ex: 500,00"
                                    class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-teal-500 focus:ring-teal-500">
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Data do Aporte</label>
-                            <input type="date" name="date" required value="{{ date('Y-m-d') }}"
+                            <label for="investment-date" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Data do Aporte</label>
+                            <input id="investment-date" type="date" name="date" required value="{{ date('Y-m-d') }}"
                                    class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-teal-500 focus:ring-teal-500">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Observações (Opcional)</label>
-                        <input type="text" name="notes" placeholder="Ex: Taxa IPCA + 6,5% a.a., meta reserva de emergência..."
+                        <label for="investment-notes" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Observações (Opcional)</label>
+                        <input id="investment-notes" type="text" name="notes" placeholder="Ex: Taxa IPCA + 6,5% a.a., meta reserva de emergência..."
                                class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-teal-500 focus:ring-teal-500">
                     </div>
 
                     <!-- Sincronização Opcional com o Fluxo de Caixa Mensal -->
                     <div x-data="{ syncMonthly: false }" class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-3">
+                        <div class="rounded-lg border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/40 p-3 text-xs leading-relaxed text-teal-900 dark:text-teal-100">
+                            <p class="font-bold">Carteira de investimentos e Controle Mensal são registros diferentes.</p>
+                            <p class="mt-1">
+                                Este aporte sempre entra na carteira. Se marcar a opção abaixo, ele também será lançado como saída no mês correspondente. Se marcar, não cadastre a mesma saída manualmente no Controle Mensal.
+                            </p>
+                        </div>
+
                         <label class="flex items-start gap-2.5 cursor-pointer">
                             <input type="checkbox" name="sync_monthly" value="1" x-model="syncMonthly"
                                    class="mt-0.5 rounded border-slate-300 dark:border-slate-600 text-teal-600 focus:ring-teal-500">
@@ -296,16 +303,16 @@
                                     Refletir saída no Controle Mensal de Caixa
                                 </span>
                                 <span class="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5 leading-relaxed">
-                                    Gera automaticamente o lançamento na categoria de Investimentos do mês correspondente, evitando que você precise cadastrar duas vezes.
+                                    Cria automaticamente um lançamento vinculado na categoria de Investimentos.
                                 </span>
                             </div>
                         </label>
 
                         <div x-show="syncMonthly" x-cloak class="pt-2 border-t border-slate-200 dark:border-slate-700">
-                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
+                            <label for="investment-category-id" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
                                 Subcategoria de Destino no Caixa
                             </label>
-                            <select name="category_id"
+                            <select id="investment-category-id" name="category_id"
                                     class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs py-2 focus:border-teal-500 focus:ring-teal-500">
                                 @foreach($investmentCategories as $invCat)
                                     <option value="{{ $invCat->id }}">{{ $invCat->name }}</option>

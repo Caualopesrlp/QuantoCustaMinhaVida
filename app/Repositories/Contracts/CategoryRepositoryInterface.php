@@ -26,12 +26,12 @@ interface CategoryRepositoryInterface
     public function findByNameAndType(int $userId, string $name, CategoryType $type): ?Category;
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function create(array $data): Category;
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function update(Category $category, array $data): Category;
 
@@ -45,12 +45,12 @@ interface CategoryRepositoryInterface
     public function findExpenseTypeForUser(int $userId, int $expenseTypeId): ?ExpenseType;
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function createExpenseType(Category $category, array $data): ExpenseType;
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function updateExpenseType(ExpenseType $expenseType, array $data): ExpenseType;
 

@@ -6,6 +6,4 @@ namespace App\Repositories\Eloquent;
 
 use App\Repositories\CategoryRepository;
 
-class EloquentCategoryRepository extends CategoryRepository
-{
-}
+class EloquentCategoryRepository extends CategoryRepository {}

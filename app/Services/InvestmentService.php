@@ -14,6 +14,8 @@ use App\Support\Money;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class InvestmentService
 {
@@ -93,12 +95,16 @@ class InvestmentService
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function createForUser(User $user, array $data): Investment
     {
         return DB::transaction(function () use ($user, $data): Investment {
-            $amountCents = Money::parseCents((string) ($data['amount'] ?? 0));
+            $amountCents = Money::toCents((string) ($data['amount'] ?? ''));
+            if ($amountCents <= 0) {
+                throw new InvalidArgumentException('O valor do aporte deve ser maior que zero.');
+            }
+
             $date = Carbon::parse($data['date']);
             $syncMonthly = ! empty($data['sync_monthly']);
             $transactionId = null;
@@ -106,26 +112,27 @@ class InvestmentService
             if ($syncMonthly) {
                 $categoryId = ! empty($data['category_id']) ? (int) $data['category_id'] : null;
 
-                if (! $categoryId) {
-                    $defaultCategory = $this->categoryRepository
+                $category = $categoryId
+                    ? $this->categoryRepository->findForUser((int) $user->id, $categoryId)
+                    : $this->categoryRepository
                         ->getByType((int) $user->id, CategoryType::Investment, true)
                         ->first();
-                    $categoryId = $defaultCategory?->id;
+
+                if (! $category || $category->type !== CategoryType::Investment) {
+                    throw new AccessDeniedHttpException('Selecione uma categoria de investimento do seu próprio perfil.');
                 }
 
-                if ($categoryId) {
-                    $transaction = $this->transactionRepository->create([
-                        'user_id' => (int) $user->id,
-                        'category_id' => $categoryId,
-                        'year' => (int) $date->year,
-                        'month' => (int) $date->month,
-                        'description' => 'Aporte: ' . trim((string) $data['name']),
-                        'amount_cents' => $amountCents,
-                        'occurred_on' => $date->format('Y-m-d'),
-                        'notes' => isset($data['notes']) ? trim((string) $data['notes']) : 'Sincronizado do módulo de investimentos',
-                    ]);
-                    $transactionId = $transaction->id;
-                }
+                $transaction = $this->transactionRepository->create([
+                    'user_id' => (int) $user->id,
+                    'category_id' => $category->id,
+                    'year' => (int) $date->year,
+                    'month' => (int) $date->month,
+                    'description' => 'Aporte: '.trim((string) $data['name']),
+                    'amount_cents' => $amountCents,
+                    'occurred_on' => $date->format('Y-m-d'),
+                    'notes' => isset($data['notes']) ? trim((string) $data['notes']) : 'Sincronizado do módulo de investimentos',
+                ]);
+                $transactionId = $transaction->id;
             }
 
             return $this->investmentRepository->create([
@@ -138,6 +145,61 @@ class InvestmentService
                 'date' => $data['date'],
                 'notes' => isset($data['notes']) ? trim((string) $data['notes']) : null,
             ]);
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function updateForUser(User $user, int $id, array $data): Investment
+    {
+        return DB::transaction(function () use ($user, $id, $data): Investment {
+            $investment = $this->investmentRepository->findForUser((int) $user->id, $id);
+            if (! $investment) {
+                throw new AccessDeniedHttpException('Aporte não encontrado.');
+            }
+
+            $amountCents = Money::toCents((string) ($data['amount'] ?? ''));
+            if ($amountCents <= 0) {
+                throw new InvalidArgumentException('O valor do aporte deve ser maior que zero.');
+            }
+
+            $date = Carbon::parse($data['date']);
+            $name = trim((string) $data['name']);
+            $notes = isset($data['notes']) && trim((string) $data['notes']) !== ''
+                ? trim((string) $data['notes'])
+                : null;
+
+            if ($investment->transaction_id) {
+                $transaction = $this->transactionRepository->findForUser(
+                    (int) $user->id,
+                    (int) $investment->transaction_id,
+                );
+
+                if ($transaction) {
+                    $this->transactionRepository->update($transaction, [
+                        'description' => 'Aporte: '.$name,
+                        'amount_cents' => $amountCents,
+                        'occurred_on' => $date->toDateString(),
+                        'year' => $date->year,
+                        'month' => $date->month,
+                        'notes' => $notes,
+                    ]);
+                }
+            }
+
+            $this->investmentRepository->update($investment, [
+                'name' => $name,
+                'asset_type' => trim((string) $data['asset_type']),
+                'institution' => isset($data['institution']) && trim((string) $data['institution']) !== ''
+                    ? trim((string) $data['institution'])
+                    : null,
+                'amount_cents' => $amountCents,
+                'date' => $date->toDateString(),
+                'notes' => $notes,
+            ]);
+
+            return $investment->refresh();
         });
     }
 

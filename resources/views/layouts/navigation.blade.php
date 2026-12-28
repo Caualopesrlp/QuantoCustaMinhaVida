@@ -10,7 +10,7 @@
                     </a>
                 </div>
 
-                <div class="hidden md:flex md:space-x-5 lg:space-x-6 md:-my-px md:ms-8 h-16">
+                <div class="hidden xl:flex xl:space-x-6 xl:-my-px xl:ms-8 h-16">
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard') || request()->routeIs('dashboard.monthly')">
                         Controle Mensal
                     </x-nav-link>
@@ -39,7 +39,7 @@
                 </div>
             </div>
 
-            <div class="hidden md:flex md:items-center md:ms-4 gap-2.5 shrink-0">
+            <div class="hidden xl:flex xl:items-center xl:ms-4 gap-2.5 shrink-0">
                 <!-- Toggle Dark Mode -->
                 <button type="button"
                         @click="toggleTheme()"
@@ -86,16 +86,16 @@
 
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault(); this.closest('form').submit();">
+                            <button type="submit" data-loading-text="Saindo..."
+                                    class="block w-full px-4 py-2 text-start text-sm leading-5 text-slate-700 dark:text-slate-200 enabled:hover:bg-slate-100 dark:enabled:hover:bg-slate-700 focus:outline-none focus:bg-slate-100 dark:focus:bg-slate-700 transition duration-150 ease-in-out">
                                 Sair
-                            </x-dropdown-link>
+                            </button>
                         </form>
                     </x-slot>
                 </x-dropdown>
             </div>
 
-            <div class="-me-2 flex items-center gap-2 md:hidden">
+            <div class="-me-2 flex items-center gap-2 xl:hidden">
                 <button type="button"
                         @click="toggleTheme()"
                         class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
@@ -108,7 +108,12 @@
                     </svg>
                 </button>
 
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none">
+                <button type="button"
+                        @click="open = ! open"
+                        :aria-label="open ? 'Fechar menu de navegação' : 'Abrir menu de navegação'"
+                        :aria-expanded="open.toString()"
+                        aria-controls="mobile-navigation"
+                        class="inline-flex items-center justify-center p-2 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -118,7 +123,7 @@
         </div>
     </div>
 
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800">
+    <div id="mobile-navigation" :class="{'block': open, 'hidden': ! open}" class="hidden xl:hidden border-t border-slate-200 dark:border-slate-800">
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard') || request()->routeIs('dashboard.monthly')">
                 Controle Mensal
@@ -154,10 +159,10 @@
                 </x-responsive-nav-link>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <x-responsive-nav-link :href="route('logout')"
-                            onclick="event.preventDefault(); this.closest('form').submit();">
+                    <button type="submit" data-loading-text="Saindo..."
+                            class="block w-full ps-3 pe-4 py-2 border-l-4 border-transparent text-start text-base font-medium text-slate-600 dark:text-slate-300 enabled:hover:text-slate-900 dark:enabled:hover:text-white enabled:hover:bg-slate-50 dark:enabled:hover:bg-slate-800 enabled:hover:border-slate-300 focus:outline-none transition duration-150 ease-in-out">
                         Sair
-                    </x-responsive-nav-link>
+                    </button>
                 </form>
             </div>
         </div>
