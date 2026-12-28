@@ -10,7 +10,19 @@ use App\Http\Controllers\MonthlyDashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecurringTemplateController;
 use App\Http\Controllers\TransactionController;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+
+// Healthcheck leve que tambem mantem o banco (Supabase) ativo quando pingado por UptimeRobot / Cron-Job.org
+Route::get('/health/db', function () {
+    try {
+        DB::select('SELECT 1');
+
+        return response()->json(['status' => 'ok'], 200);
+    } catch (\Throwable $e) {
+        return response()->json(['status' => 'error'], 500);
+    }
+})->name('health.db');
 
 Route::get('/', function () {
     return auth()->check()
