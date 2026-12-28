@@ -40,18 +40,18 @@
 
                 <div class="flex flex-wrap items-center gap-3">
                     <button type="button" @click="showModal = true"
-                            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition shadow-xs flex items-center gap-1.5">
+                            class="inline-flex items-center justify-center min-h-11 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition shadow-xs gap-1.5">
                         <span>+ Registrar Aporte</span>
                     </button>
 
                     <div class="flex items-center gap-2">
                         <a href="{{ route('investments.annual', ['year' => $year - 1]) }}"
-                           class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 transition">
+                           class="inline-flex items-center justify-center min-h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 transition">
                             &larr; {{ $year - 1 }}
                         </a>
-                        <span class="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-bold">{{ $year }}</span>
+                        <span class="inline-flex items-center min-h-11 px-4 rounded-xl bg-teal-600 text-white text-sm font-bold">{{ $year }}</span>
                         <a href="{{ route('investments.annual', ['year' => $year + 1]) }}"
-                           class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 transition">
+                           class="inline-flex items-center justify-center min-h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 transition">
                             {{ $year + 1 }} &rarr;
                         </a>
                     </div>
@@ -98,9 +98,9 @@
                         <div class="space-y-3">
                             @foreach($byAssetType as $asset)
                                 <div>
-                                    <div class="flex items-center justify-between text-xs mb-1">
-                                        <span class="font-semibold text-slate-700 dark:text-slate-200">{{ $asset['asset_type'] }} ({{ $asset['count'] }})</span>
-                                        <span class="font-bold text-slate-900 dark:text-white">{{ Money::format($asset['total_cents']) }} ({{ $asset['pct'] }}%)</span>
+                                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs mb-1">
+                                        <span class="font-semibold break-words text-slate-700 dark:text-slate-200">{{ $asset['asset_type'] }} ({{ $asset['count'] }})</span>
+                                        <span class="font-bold break-words text-slate-900 dark:text-white">{{ Money::format($asset['total_cents']) }} ({{ $asset['pct'] }}%)</span>
                                     </div>
                                     <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
                                         <div class="bg-teal-500 h-2 rounded-full" style="width: {{ $asset['pct'] }}%"></div>
@@ -118,9 +118,9 @@
                         <div class="space-y-3">
                             @foreach($byInstitution as $inst)
                                 <div>
-                                    <div class="flex items-center justify-between text-xs mb-1">
-                                        <span class="font-semibold text-slate-700 dark:text-slate-200">{{ $inst['institution'] }} ({{ $inst['count'] }})</span>
-                                        <span class="font-bold text-slate-900 dark:text-white">{{ Money::format($inst['total_cents']) }} ({{ $inst['pct'] }}%)</span>
+                                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs mb-1">
+                                        <span class="font-semibold break-words text-slate-700 dark:text-slate-200">{{ $inst['institution'] }} ({{ $inst['count'] }})</span>
+                                        <span class="font-bold break-words text-slate-900 dark:text-white">{{ Money::format($inst['total_cents']) }} ({{ $inst['pct'] }}%)</span>
                                     </div>
                                     <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
                                         <div class="bg-emerald-500 h-2 rounded-full" style="width: {{ $inst['pct'] }}%"></div>
@@ -137,7 +137,28 @@
                 <div class="px-5 py-4 bg-slate-900 dark:bg-slate-800/90 text-white flex items-center justify-between">
                     <span class="font-bold text-sm uppercase tracking-wider">Aportes Mês a Mês — {{ $year }}</span>
                 </div>
-                <div class="overflow-x-auto">
+                <div class="lg:hidden divide-y divide-slate-100 dark:divide-slate-800">
+                    @foreach($monthlyInvestments as $m)
+                        <article class="p-4 sm:p-5">
+                            <div class="flex items-start justify-between gap-3">
+                                <h3 class="min-w-0 flex-1 font-semibold break-words text-slate-900 dark:text-white">{{ $m['name'] }}</h3>
+                                <span class="max-w-[55%] text-right font-bold break-words {{ $m['invested_cents'] > 0 ? 'text-teal-600 dark:text-teal-400' : 'text-slate-400 dark:text-slate-500' }}">
+                                    {{ $m['invested_cents'] > 0 ? Money::format($m['invested_cents']) : '—' }}
+                                </span>
+                            </div>
+                            <p class="mt-2 text-xs text-slate-600 dark:text-slate-300 break-words">
+                                <span class="font-semibold text-slate-500 dark:text-slate-400">Ativos no mês: </span>
+                                @if($m['items']->isNotEmpty())
+                                    {{ $m['items']->pluck('name')->unique()->join(', ') }}
+                                @else
+                                    —
+                                @endif
+                            </p>
+                        </article>
+                    @endforeach
+                </div>
+
+                <div class="hidden lg:block overflow-x-auto">
                     <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800 text-sm">
                         <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs font-semibold uppercase text-slate-600 dark:text-slate-400">
                             <tr>
@@ -179,8 +200,8 @@
                 <div class="divide-y divide-slate-100 dark:divide-slate-800">
                     @forelse($investments as $inv)
                         <div class="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="font-semibold text-sm text-slate-900 dark:text-white">{{ $inv->name }}</span>
+                            <div class="flex flex-wrap items-center gap-2 min-w-0">
+                                <span class="font-semibold text-sm break-words text-slate-900 dark:text-white">{{ $inv->name }}</span>
                                 <span class="text-xs px-2.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/70 text-teal-700 dark:text-teal-300 font-medium">
                                     {{ $inv->asset_type }}
                                 </span>
@@ -195,7 +216,7 @@
                                     </span>
                                 @endif
                                 @if($inv->notes)
-                                    <span class="text-xs text-slate-500 dark:text-slate-400">&mdash; {{ $inv->notes }}</span>
+                                    <span class="text-xs break-words text-slate-500 dark:text-slate-400">&mdash; {{ $inv->notes }}</span>
                                 @endif
                             </div>
 
@@ -210,7 +231,7 @@
                                       onsubmit="return confirm('Deseja excluir o aporte {{ $inv->name }}?')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-xs text-rose-500 hover:text-rose-700 font-semibold" title="Remover aporte">
+                                    <button type="submit" class="inline-flex items-center min-h-11 px-2 text-xs text-rose-500 hover:text-rose-700 font-semibold" title="Remover aporte">
                                         Excluir
                                     </button>
                                 </form>
@@ -227,12 +248,12 @@
 
         <!-- Modal Registrar Novo Aporte -->
         <div x-show="showModal" x-cloak
-             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+             class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs overflow-y-auto p-3 sm:p-4">
             <div @click.away="showModal = false"
-                 class="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 max-w-lg w-full max-h-[calc(100vh-2rem)] overflow-y-auto p-6 space-y-4">
+                 class="my-auto bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 max-w-lg w-full max-h-[calc(100dvh-1.5rem)] overflow-y-auto p-4 sm:p-6 space-y-4">
                 <div class="flex items-center justify-between">
                     <h3 class="text-lg font-bold text-slate-900 dark:text-white">Registrar Novo Aporte</h3>
-                    <button type="button" @click="showModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+                    <button type="button" @click="showModal = false" class="inline-flex items-center justify-center min-h-11 min-w-11 -me-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" aria-label="Fechar">✕</button>
                 </div>
 
                 <form method="POST" action="{{ route('investments.store') }}" class="space-y-4">
@@ -323,11 +344,11 @@
 
                     <div class="flex items-center justify-end gap-2.5 pt-2">
                         <button type="button" @click="showModal = false"
-                                class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800">
+                                class="min-h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800">
                             Cancelar
                         </button>
                         <button type="submit"
-                                class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-semibold">
+                                class="min-h-11 px-5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-semibold">
                             Salvar Aporte
                         </button>
                     </div>

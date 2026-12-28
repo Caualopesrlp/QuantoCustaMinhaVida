@@ -271,7 +271,7 @@
             box.scrollTop = box.scrollHeight;
         }
     }
-}" class="fixed bottom-5 end-5 z-40">
+}" class="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-40 flex justify-end sm:inset-x-auto sm:bottom-5 sm:right-5">
 
     <!-- Botão Flutuante Circular -->
     <button type="button"
@@ -281,7 +281,7 @@
             x-transition:enter="transition ease-out duration-200"
             x-transition:enter-start="opacity-0 scale-75"
             x-transition:enter-end="opacity-100 scale-100"
-            class="flex items-center gap-2.5 px-3 py-3 sm:px-4 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-sm shadow-xl shadow-emerald-950/20 active:scale-95 transition-all">
+            class="flex min-h-11 items-center gap-2.5 px-3 py-3 sm:px-4 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-sm shadow-xl shadow-emerald-950/20 active:scale-95 transition-all">
         <svg class="w-5 h-5 text-emerald-200 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
         </svg>
@@ -294,7 +294,8 @@
          x-transition:enter="transition ease-out duration-200"
          x-transition:enter-start="opacity-0 translate-y-4 scale-95"
          x-transition:enter-end="opacity-100 translate-y-0 scale-100"
-         :class="expanded ? 'w-[95vw] sm:w-[680px] h-[85vh]' : 'w-[92vw] sm:w-[410px] h-[560px]'"
+         :class="expanded ? 'w-full sm:w-[680px] h-[85dvh] sm:h-[85vh]' : 'w-full sm:w-[410px] h-[560px]'"
+         style="max-height: calc(100dvh - 2rem)"
          class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden transition-all duration-200">
 
         <!-- Topo do Chat -->
@@ -312,7 +313,7 @@
             </div>
 
             <div class="flex items-center gap-1 shrink-0 text-slate-300">
-                <button type="button" @click="clearChat()" :disabled="clearing || loading || undoingMessageId" class="p-1.5 rounded-lg enabled:hover:text-white disabled:cursor-not-allowed disabled:opacity-50 disabled:transition-none transition" :title="clearing ? 'Limpando conversa...' : 'Limpar conversa'" :aria-label="clearing ? 'Limpando conversa' : 'Limpar conversa'">
+                <button type="button" @click="clearChat()" :disabled="clearing || loading || undoingMessageId" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg enabled:hover:text-white disabled:cursor-not-allowed disabled:opacity-50 disabled:transition-none transition" :title="clearing ? 'Limpando conversa...' : 'Limpar conversa'" :aria-label="clearing ? 'Limpando conversa' : 'Limpar conversa'">
                     <svg x-show="!clearing" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                     </svg>
@@ -321,7 +322,7 @@
                         <path d="M21 12a9 9 0 00-9-9" stroke-width="3" class="opacity-75" />
                     </svg>
                 </button>
-                <button type="button" @click="expanded = !expanded" class="p-1.5 hover:text-white rounded-lg transition hidden sm:inline-flex" :title="expanded ? 'Reduzir janela' : 'Expandir janela'">
+                <button type="button" @click="expanded = !expanded" class="hidden min-h-11 min-w-11 items-center justify-center hover:text-white rounded-lg transition sm:inline-flex" :title="expanded ? 'Reduzir janela' : 'Expandir janela'" :aria-label="expanded ? 'Reduzir janela' : 'Expandir janela'">
                     <svg x-show="!expanded" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
                     </svg>
@@ -329,7 +330,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9L4 4m0 0h4m-4 0v4m11-4l5 5m0-5h-4m4 0v4M9 15l-5 5m0 0h4m-4 0v-4m11 4l5-5m0 5h-4m4 0v-4" />
                     </svg>
                 </button>
-                <button type="button" @click="open = false" class="p-1.5 hover:text-white rounded-lg transition" title="Fechar">
+                <button type="button" @click="open = false" class="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-white rounded-lg transition" title="Fechar" aria-label="Fechar assistente">
                     ✕
                 </button>
             </div>
@@ -355,7 +356,7 @@
                         <span>Li e autorizo o envio desses dados para usar o Assistente IA.</span>
                     </label>
                     <button type="button" @click="grantConsent()" :disabled="!consentChecked || consentLoading"
-                            class="w-full rounded-xl bg-emerald-600 enabled:hover:bg-emerald-500 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 disabled:transition-none px-4 py-2.5 text-white text-sm font-semibold">
+                            class="w-full min-h-11 rounded-xl bg-emerald-600 enabled:hover:bg-emerald-500 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 disabled:transition-none px-4 py-2.5 text-white text-sm font-semibold">
                         <span x-text="consentLoading ? 'Salvando...' : 'Autorizar e continuar'"></span>
                     </button>
                     <p x-show="consentError" x-text="consentError" role="alert" class="text-xs text-rose-600 dark:text-rose-400"></p>
@@ -379,15 +380,15 @@
 
                     <div class="grid grid-cols-1 gap-1.5 pt-2 text-left">
                         <button type="button" @click="messageText = 'Gastei R$ 45,00 no almoço hoje'; sendMessage()"
-                                class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500 text-[11px] text-slate-700 dark:text-slate-300 transition">
+                                class="min-h-11 p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500 text-[11px] text-slate-700 dark:text-slate-300 transition">
                             💡 "Gastei R$ 45,00 no almoço hoje"
                         </button>
                         <button type="button" @click="messageText = 'Como estão meus gastos este mês?'; sendMessage()"
-                                class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500 text-[11px] text-slate-700 dark:text-slate-300 transition">
+                                class="min-h-11 p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500 text-[11px] text-slate-700 dark:text-slate-300 transition">
                             📊 "Como estão meus gastos este mês?"
                         </button>
                         <button type="button" @click="messageText = 'Crie a subcategoria Cursos em Despesas Variáveis'; sendMessage()"
-                                class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500 text-[11px] text-slate-700 dark:text-slate-300 transition">
+                                class="min-h-11 p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500 text-[11px] text-slate-700 dark:text-slate-300 transition">
                             🏷️ "Crie a subcategoria Cursos em Despesas Variáveis"
                         </button>
                     </div>
@@ -401,7 +402,7 @@
                             ? 'bg-emerald-600 text-white rounded-2xl rounded-tr-xs px-4 py-2.5 max-w-[85%] shadow-xs'
                             : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-2xl rounded-tl-xs px-4 py-3 max-w-[88%] shadow-xs space-y-2'">
 
-                        <div class="whitespace-pre-wrap leading-relaxed" x-text="msg.content"></div>
+                        <div class="break-words whitespace-pre-wrap leading-relaxed" x-text="msg.content"></div>
 
                         <template x-if="msg.action_type && msg.action_type.startsWith('pending_')">
                             <div class="pt-2 border-t border-amber-100 dark:border-amber-900 flex flex-col gap-2">
@@ -414,22 +415,22 @@
                                             <fieldset class="rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 space-y-2">
                                         <legend class="px-1 text-[11px] font-bold text-slate-600 dark:text-slate-300">
                                             Lançamento <span x-text="index + 1"></span>
-                                            <button type="button" @click="msg.action_payload.args.items.splice(index, 1)" class="ml-2 text-rose-600 hover:underline">Remover</button>
+                                            <button type="button" @click="msg.action_payload.args.items.splice(index, 1)" class="ml-2 inline-flex min-h-11 items-center px-2 text-rose-600 hover:underline">Remover</button>
                                         </legend>
                                                 <label class="block text-[10px] font-medium text-slate-500">Descrição
-                                                    <input type="text" x-model="item.description" maxlength="150" class="mt-0.5 w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs">
+                                                    <input type="text" x-model="item.description" maxlength="150" class="mt-0.5 min-h-11 w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs">
                                                 </label>
-                                                <div class="grid grid-cols-2 gap-2">
+                                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                                     <label class="block text-[10px] font-medium text-slate-500">Valor (R$)
-                                                        <input type="number" x-model="item.amount" min="0.01" step="0.01" class="mt-0.5 w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs">
+                                                        <input type="number" x-model="item.amount" min="0.01" step="0.01" class="mt-0.5 min-h-11 w-full min-w-0 rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs">
                                                     </label>
                                                     <label class="block text-[10px] font-medium text-slate-500">Data
-                                                        <input type="date" x-model="item.date" class="mt-0.5 w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs">
+                                                        <input type="date" x-model="item.date" class="mt-0.5 min-h-11 w-full min-w-0 rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs">
                                                     </label>
                                                 </div>
-                                                <div class="grid grid-cols-2 gap-2">
+                                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                                     <label class="block text-[10px] font-medium text-slate-500">Natureza
-                                                        <select x-model="item.nature" class="mt-0.5 w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs">
+                                                        <select x-model="item.nature" class="mt-0.5 min-h-11 w-full min-w-0 rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs">
                                                             <option value="">Selecione</option>
                                                             <option value="income">Receita</option>
                                                             <option value="fixed_expense">Despesa fixa</option>
@@ -438,11 +439,11 @@
                                                         </select>
                                                     </label>
                                                     <label class="block text-[10px] font-medium text-slate-500">Categoria
-                                                        <input type="text" x-model="item.category_name" list="ai-chat-category-options" maxlength="100" class="mt-0.5 w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs">
+                                                        <input type="text" x-model="item.category_name" list="ai-chat-category-options" maxlength="100" class="mt-0.5 min-h-11 w-full min-w-0 rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs">
                                                     </label>
                                                 </div>
                                                 <label class="block text-[10px] font-medium text-slate-500">Observações
-                                                    <input type="text" x-model="item.notes" maxlength="255" class="mt-0.5 w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs">
+                                                    <input type="text" x-model="item.notes" maxlength="255" class="mt-0.5 min-h-11 w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs">
                                                 </label>
                                                 <p x-show="item.merchant" class="text-[10px] text-slate-500">
                                                     Estabelecimento identificado: <span x-text="item.merchant"></span> (não será salvo automaticamente)
@@ -458,13 +459,13 @@
                                 <button type="button"
                                         @click="resolveAction(msg, 'confirm')"
                                         :disabled="msg.is_processing || (msg.action_type === 'pending_receipt_transactions' && !canConfirmReceipt(msg))"
-                                        class="px-3 py-1.5 rounded-lg bg-emerald-600 enabled:hover:bg-emerald-500 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 disabled:transition-none text-white text-[11px] font-bold transition">
+                                        class="min-h-11 px-3 rounded-lg bg-emerald-600 enabled:hover:bg-emerald-500 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 disabled:transition-none text-white text-[11px] font-bold transition">
                                     <span x-text="msg.processingAction === 'confirm' ? 'Confirmando...' : 'Confirmar'"></span>
                                 </button>
                                 <button type="button"
                                         @click="resolveAction(msg, 'cancel')"
                                         :disabled="msg.is_processing"
-                                        class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 enabled:hover:bg-slate-200 dark:enabled:hover:bg-slate-700 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 disabled:transition-none text-slate-700 dark:text-slate-200 text-[11px] font-bold transition">
+                                        class="min-h-11 px-3 rounded-lg bg-slate-100 dark:bg-slate-800 enabled:hover:bg-slate-200 dark:enabled:hover:bg-slate-700 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 disabled:transition-none text-slate-700 dark:text-slate-200 text-[11px] font-bold transition">
                                     <span x-text="msg.processingAction === 'cancel' ? 'Cancelando...' : 'Cancelar'"></span>
                                 </button>
                                 </div>
@@ -486,7 +487,7 @@
                                 <button type="button"
                                         @click="undoAction(msg.id)"
                                         :disabled="undoingMessageId === msg.id"
-                                        class="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 enabled:hover:bg-rose-100 dark:enabled:hover:bg-rose-900 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 disabled:transition-none text-rose-600 dark:text-rose-300 text-[11px] font-bold transition">
+                                        class="inline-flex items-center min-h-11 px-2 rounded-lg bg-rose-50 dark:bg-rose-950/60 enabled:hover:bg-rose-100 dark:enabled:hover:bg-rose-900 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 disabled:transition-none text-rose-600 dark:text-rose-300 text-[11px] font-bold transition">
                                     <span x-text="undoingMessageId === msg.id ? 'Desfazendo...' : 'Desfazer'"></span>
                                 </button>
                             </div>
@@ -529,7 +530,7 @@
                         <span>Autorizo o envio desta imagem para extração dos dados.</span>
                     </label>
                 </div>
-                <button type="button" @click="removeImage()" aria-label="Remover imagem" class="rounded-md px-1 text-slate-500 enabled:hover:text-rose-600">✕</button>
+                <button type="button" @click="removeImage()" aria-label="Remover imagem" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-slate-500 enabled:hover:text-rose-600">✕</button>
             </div>
             <form @submit.prevent="sendMessage()" class="flex items-center gap-2">
                 <input type="file"
@@ -543,7 +544,7 @@
                         :disabled="loading"
                         aria-label="Anexar foto de comprovante ou lista"
                         title="Anexar foto de comprovante ou lista"
-                        class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 enabled:hover:bg-slate-100 dark:enabled:hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">
+                        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 enabled:hover:bg-slate-100 dark:enabled:hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l7.07-7.07a4 4 0 00-5.656-5.657L5.757 10.757a6 6 0 108.485 8.486L20 13.485" />
                     </svg>
@@ -553,12 +554,12 @@
                        :disabled="loading"
                        aria-label="Mensagem para o Assistente IA"
                        placeholder="Pergunte ou diga o que você gastou..."
-                       class="flex-1 rounded-xl border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white text-xs py-2.5 px-3.5 focus:border-emerald-500 focus:ring-emerald-500 transition">
+                       class="min-w-0 min-h-11 flex-1 rounded-xl border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white text-xs py-2.5 px-3.5 focus:border-emerald-500 focus:ring-emerald-500 transition">
                 <button type="submit"
                         :disabled="loading || (!messageText.trim() && !imageFile) || (imageFile && !imageConsent)"
                         :aria-label="loading ? 'Enviando mensagem' : 'Enviar mensagem'"
                         :title="loading ? 'Enviando mensagem...' : 'Enviar mensagem'"
-                        class="p-2.5 rounded-xl bg-emerald-600 enabled:hover:bg-emerald-500 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 disabled:transition-none text-white transition shrink-0"
+                        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-emerald-600 enabled:hover:bg-emerald-500 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 disabled:transition-none text-white transition shrink-0"
                         title="Enviar mensagem">
                     <svg x-show="!loading" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />

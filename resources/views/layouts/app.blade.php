@@ -12,7 +12,7 @@
       :class="{ 'dark': darkMode }">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ config('app.name', 'QuantoCustaMinhaVida') }}</title>
@@ -58,7 +58,7 @@
                     <div class="mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-8">
                         <div class="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-100 sm:flex-row sm:items-center sm:justify-between">
                             <p>Você está usando uma senha temporária. Recomendamos que escolha uma senha pessoal para proteger sua conta.</p>
-                            <a href="{{ route('profile.edit') }}#update-password" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-amber-700 px-3.5 py-2 font-semibold text-white transition-colors hover:bg-amber-800 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:ring-offset-2 dark:focus:ring-offset-amber-950">
+                            <a href="{{ route('profile.edit') }}#update-password" class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-amber-700 px-3.5 py-2 font-semibold text-white transition-colors hover:bg-amber-800 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:ring-offset-2 dark:focus:ring-offset-amber-950">
                                 Trocar senha no perfil
                             </a>
                         </div>

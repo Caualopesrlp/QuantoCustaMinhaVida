@@ -60,7 +60,7 @@
                             </div>
                         </div>
 
-                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition shadow-xs">
+                        <button type="submit" class="w-full min-h-11 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition shadow-xs">
                             + Adicionar Subcategoria
                         </button>
                     </form>
@@ -88,7 +88,7 @@
                             <div class="sm:col-span-2">
                                 <label for="category-color" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Cor</label>
                                 <input id="category-color" type="color" name="color" value="#0d9488"
-                                       class="w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-1 cursor-pointer">
+                                       class="w-full h-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-1 cursor-pointer">
                             </div>
                             <div class="sm:col-span-5">
                                 <label for="category-group-name" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Nome da Categoria</label>
@@ -111,7 +111,7 @@
                                    class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:ring-emerald-500">
                         </div>
 
-                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-teal-600 hover:bg-slate-800 dark:hover:bg-teal-500 text-white text-sm font-semibold transition shadow-xs">
+                        <button type="submit" class="w-full min-h-11 py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-teal-600 hover:bg-slate-800 dark:hover:bg-teal-500 text-white text-sm font-semibold transition shadow-xs">
                             Criar Nova Categoria
                         </button>
                     </form>
@@ -130,17 +130,17 @@
                     <div x-data="{ editingGroup: false }" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden flex flex-col">
                         <!-- Cabeçalho da Categoria -->
                         <div class="px-5 py-4 bg-slate-900 dark:bg-slate-800/90 text-white">
-                            <div x-show="!editingGroup" class="flex items-center justify-between gap-3">
-                                <div class="flex items-center gap-2.5 min-w-0">
+                            <div x-show="!editingGroup" class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 lg:gap-3">
+                                <div class="flex items-start lg:items-center gap-2.5 min-w-0">
                                     <span class="w-3 h-3 rounded-full shrink-0" style="background-color: {{ $groupColor }}"></span>
-                                    <span class="font-bold text-sm tracking-wide uppercase truncate">{{ $groupName }}</span>
+                                    <span class="min-w-0 flex-1 font-bold text-sm tracking-wide uppercase break-words">{{ $groupName }}</span>
                                     <span class="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-slate-200 font-medium shrink-0">
                                         {{ $groupType->shortLabel() }}
                                     </span>
                                 </div>
-                                <div class="flex items-center gap-3 shrink-0 text-xs">
+                                <div class="w-full lg:w-auto flex flex-wrap items-center justify-between lg:justify-end gap-1 lg:gap-3 text-xs">
                                     <span class="text-slate-300">{{ $items->count() }} {{ $items->count() === 1 ? 'subcategoria' : 'subcategorias' }}</span>
-                                    <button type="button" @click="editingGroup = true" class="text-emerald-300 hover:text-white font-semibold">
+                                    <button type="button" @click="editingGroup = true" class="inline-flex items-center min-h-11 px-2 text-emerald-300 hover:text-white font-semibold">
                                         Editar
                                     </button>
                                     <form method="POST" action="{{ route('categories.groups.destroy') }}"
@@ -148,7 +148,7 @@
                                         @csrf
                                         @method('DELETE')
                                         <input type="hidden" name="group_name" value="{{ $groupName }}">
-                                        <button type="submit" class="text-rose-400 hover:text-rose-200 font-semibold">
+                                        <button type="submit" class="inline-flex items-center min-h-11 px-2 text-rose-400 hover:text-rose-200 font-semibold">
                                             Excluir
                                         </button>
                                     </form>
@@ -162,14 +162,14 @@
                                 <input type="hidden" name="old_group_name" value="{{ $groupName }}">
                                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
                                     <div class="sm:col-span-2">
-                                        <input type="color" name="color" value="{{ $groupColor }}" class="w-full h-8 rounded-lg border border-slate-700 bg-slate-800 p-0.5 cursor-pointer">
+                                        <input type="color" name="color" value="{{ $groupColor }}" class="w-full h-11 rounded-lg border border-slate-700 bg-slate-800 p-1 cursor-pointer">
                                     </div>
                                     <div class="sm:col-span-5">
                                         <input type="text" name="group_name" value="{{ $groupName }}" required
-                                               class="w-full rounded-lg border-slate-700 bg-slate-800 text-white text-xs py-1.5">
+                                               class="min-h-11 w-full rounded-lg border-slate-700 bg-slate-800 text-white text-xs py-1.5">
                                     </div>
                                     <div class="sm:col-span-5">
-                                        <select name="type" class="w-full rounded-lg border-slate-700 bg-slate-800 text-white text-xs py-1.5">
+                                        <select name="type" class="min-h-11 w-full rounded-lg border-slate-700 bg-slate-800 text-white text-xs py-1.5">
                                             @foreach($categoryTypes as $typeOpt)
                                                 <option value="{{ $typeOpt->value }}" @selected($typeOpt === $groupType)>
                                                      {{ $typeOpt->natureLabel() }}
@@ -178,11 +178,11 @@
                                         </select>
                                     </div>
                                 </div>
-                                <div class="flex items-center justify-end gap-2">
-                                    <button type="button" @click="editingGroup = false" class="px-2.5 py-1 text-xs text-slate-300 hover:text-white">
+                                <div class="flex flex-wrap items-center justify-end gap-2">
+                                    <button type="button" @click="editingGroup = false" class="inline-flex items-center min-h-11 px-2.5 text-xs text-slate-300 hover:text-white">
                                         Cancelar
                                     </button>
-                                    <button type="submit" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold">
+                                    <button type="submit" class="min-h-11 px-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold">
                                         Salvar Categoria
                                     </button>
                                 </div>
@@ -193,10 +193,10 @@
                         <div class="divide-y divide-slate-100 dark:divide-slate-800 flex-1">
                             @forelse($items as $cat)
                                 <div x-data="{ editing: false }" class="px-5 py-3.5 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
-                                    <div x-show="!editing" class="flex items-center justify-between gap-3">
+                                    <div x-show="!editing" class="flex flex-col lg:flex-row lg:items-center justify-between gap-2 lg:gap-3">
                                         <div class="flex items-center gap-2.5 min-w-0">
                                             <span class="w-2 h-2 rounded-full shrink-0" style="background-color: {{ $cat->color ?? $groupColor }}"></span>
-                                            <span class="text-sm font-medium truncate {{ $cat->is_active ? 'text-slate-800 dark:text-slate-100' : 'text-slate-400 line-through' }}">
+                                            <span class="min-w-0 flex-1 text-sm font-medium break-words {{ $cat->is_active ? 'text-slate-800 dark:text-slate-100' : 'text-slate-400 line-through' }}">
                                                 {{ $cat->name }}
                                             </span>
                                             @if(!$cat->is_active)
@@ -204,15 +204,15 @@
                                             @endif
                                         </div>
 
-                                        <div class="flex items-center gap-3 text-xs shrink-0">
-                                            <button type="button" @click="editing = true" class="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">
+                                        <div class="w-full lg:w-auto flex items-center justify-end gap-2 lg:gap-3 text-xs shrink-0">
+                                            <button type="button" @click="editing = true" class="inline-flex items-center min-h-11 px-2 text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">
                                                 Renomear
                                             </button>
                                             <form method="POST" action="{{ route('categories.destroy', $cat->id) }}"
                                                   onsubmit="return confirm('Deseja realmente apagar a subcategoria {{ $cat->name }}?')">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="text-rose-600 dark:text-rose-400 font-semibold hover:underline">
+                                                <button type="submit" class="inline-flex items-center min-h-11 px-2 text-rose-600 dark:text-rose-400 font-semibold hover:underline">
                                                     Excluir
                                                 </button>
                                             </form>
@@ -226,10 +226,10 @@
                                         @method('PUT')
                                         <input type="hidden" name="group_name" value="{{ $groupName }}">
                                         <input type="hidden" name="type" value="{{ $cat->type->value }}">
-                                        <input type="color" name="color" value="{{ $cat->color ?? $groupColor }}" aria-label="Cor da subcategoria" class="w-8 h-8 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-0.5 cursor-pointer">
-                                        <input type="text" name="name" value="{{ $cat->name }}" required aria-label="Nome da subcategoria" class="flex-1 min-w-[140px] rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs py-1.5">
-                                        <button type="submit" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold">Salvar</button>
-                                        <button type="button" @click="editing = false" class="text-xs text-slate-500 px-1.5">✕</button>
+                                        <input type="color" name="color" value="{{ $cat->color ?? $groupColor }}" aria-label="Cor da subcategoria" class="w-11 h-11 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-1 cursor-pointer">
+                                        <input type="text" name="name" value="{{ $cat->name }}" required aria-label="Nome da subcategoria" class="flex-1 min-w-[140px] min-h-11 rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs py-1.5">
+                                        <button type="submit" class="min-h-11 px-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold">Salvar</button>
+                                        <button type="button" @click="editing = false" class="inline-flex items-center justify-center min-h-11 min-w-11 text-xs text-slate-500">✕</button>
                                     </form>
                                 </div>
                             @empty
@@ -248,7 +248,7 @@
                                        placeholder="Nova subcategoria em {{ $groupName }}..."
                                        class="flex-1 rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs py-2 px-3 focus:border-emerald-500 focus:ring-emerald-500">
                                 <button type="submit"
-                                        class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-500 text-white text-xs font-semibold transition shrink-0">
+                                        class="inline-flex items-center justify-center min-h-11 px-3.5 rounded-xl bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-500 text-white text-xs font-semibold transition shrink-0">
                                     + Adicionar
                                 </button>
                             </form>
@@ -289,7 +289,7 @@
                     </div>
 
                     <div>
-                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition">
+                        <button type="submit" class="w-full min-h-11 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition">
                             Salvar Percentuais
                         </button>
                     </div>

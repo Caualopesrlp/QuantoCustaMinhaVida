@@ -30,12 +30,12 @@
                     </p>
                 </div>
 
-                <div class="flex items-center gap-3 shrink-0 sm:text-right">
-                    <div class="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <div class="grid grid-cols-2 gap-2 w-full sm:w-auto sm:flex sm:items-center sm:gap-3 sm:text-right">
+                    <div class="px-3 sm:px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
                         <div class="text-xs text-slate-500 dark:text-slate-400">Total de Usuários</div>
                         <div class="text-lg font-extrabold text-slate-900 dark:text-white">{{ $users->count() }}</div>
                     </div>
-                    <div class="px-4 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800">
+                    <div class="px-3 sm:px-4 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800">
                         <div class="text-xs text-emerald-600 dark:text-emerald-300">Administradores</div>
                         <div class="text-lg font-extrabold text-emerald-700 dark:text-emerald-300">{{ $users->filter(fn($u) => $u->isAdmin())->count() }}</div>
                     </div>
@@ -77,7 +77,7 @@
                     </div>
 
                     <div class="sm:col-span-4">
-                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-xs transition">
+                        <button type="submit" class="w-full min-h-11 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-xs transition">
                             Criar conta e gerar senha
                         </button>
                     </div>
@@ -91,7 +91,54 @@
                     <span class="text-xs text-slate-300">A senha temporária aparece uma vez após criar ou redefinir.</span>
                 </div>
 
-                <div class="overflow-x-auto">
+                <div class="xl:hidden divide-y divide-slate-100 dark:divide-slate-800">
+                    @foreach ($users as $u)
+                        <article class="p-4 space-y-3">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <h3 class="font-semibold text-slate-900 dark:text-slate-100 break-words">
+                                        {{ $u->name }}
+                                        @if ($u->id === auth()->id())
+                                            <span class="ms-1.5 inline-flex text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-semibold">Você</span>
+                                        @endif
+                                    </h3>
+                                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">ID #{{ $u->id }}</p>
+                                </div>
+                                @if ($u->isAdmin())
+                                    <span class="shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                        Admin
+                                    </span>
+                                @else
+                                    <span class="shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                                        Usuário
+                                    </span>
+                                @endif
+                            </div>
+
+                            <dl class="space-y-2 text-sm">
+                                <div>
+                                    <dt class="text-xs text-slate-500 dark:text-slate-400">E-mail</dt>
+                                    <dd class="break-all text-slate-700 dark:text-slate-300">{{ $u->email }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="text-xs text-slate-500 dark:text-slate-400">Criado em</dt>
+                                    <dd class="text-slate-700 dark:text-slate-300">{{ $u->created_at?->format('d/m/Y H:i') }}</dd>
+                                </div>
+                            </dl>
+
+                            <form method="POST" action="{{ route('admin.users.reset-password', $u->id) }}"
+                                  onsubmit="return confirm('Gerar uma nova senha temporária para {{ addslashes($u->email) }}?')">
+                                @csrf
+                                <button type="submit"
+                                        class="inline-flex items-center justify-center min-h-11 w-full gap-1.5 px-3 rounded-lg bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-semibold transition">
+                                    Redefinir senha
+                                </button>
+                            </form>
+                        </article>
+                    @endforeach
+                </div>
+
+                <div class="hidden xl:block overflow-x-auto">
                     <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800 text-sm">
                         <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs font-semibold uppercase text-slate-600 dark:text-slate-400">
                             <tr>

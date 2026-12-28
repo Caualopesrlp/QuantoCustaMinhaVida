@@ -71,7 +71,7 @@
             <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-xs border border-slate-200 dark:border-slate-800 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
                 <div class="flex items-center justify-between sm:justify-start gap-3 sm:gap-4">
                     <a href="{{ route('dashboard.monthly', ['year' => $nav['prev_year'], 'month' => $nav['prev_month']]) }}"
-                       class="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition shrink-0"
+                       class="inline-flex items-center justify-center min-h-11 min-w-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition shrink-0"
                        title="Mês anterior">
                         &larr;
                     </a>
@@ -97,7 +97,7 @@
                     </div>
 
                     <a href="{{ route('dashboard.monthly', ['year' => $nav['next_year'], 'month' => $nav['next_month']]) }}"
-                       class="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition shrink-0"
+                       class="inline-flex items-center justify-center min-h-11 min-w-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition shrink-0"
                        title="Próximo mês">
                         &rarr;
                     </a>
@@ -120,7 +120,7 @@
 
                     <button type="button"
                             @click="selectedCategoryId = '{{ $categories->first()?->id ?? '' }}'; onCategoryChange(); showCreateModal = true"
-                            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-xs transition">
+                            class="inline-flex items-center justify-center min-h-11 gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-xs transition">
                         <span>+ Novo Lançamento</span>
                     </button>
                 </div>
@@ -214,7 +214,7 @@
                                      style="width: {{ $bucket['progress_pct'] }}%"></div>
                             </div>
 
-                            <div class="flex items-center justify-between text-xs pt-1">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs pt-1">
                                 <span class="text-slate-600 dark:text-slate-300">
                                     Realizado: <strong class="text-slate-900 dark:text-white">{{ Money::format($bucket['actual_cents']) }}</strong>
                                 </span>
@@ -231,22 +231,22 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 @foreach($blocks as $blockKey => $block)
                     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden flex flex-col">
-                        <div class="px-5 py-4 bg-slate-900 dark:bg-slate-800/90 text-white flex items-center justify-between gap-3">
-                            <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="px-4 sm:px-5 py-4 bg-slate-900 dark:bg-slate-800/90 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div class="flex items-start sm:items-center gap-2.5 min-w-0">
                                 <span class="w-3 h-3 rounded-full shrink-0" style="background-color: {{ $block['color'] ?? '#0d9488' }}"></span>
-                                <span class="font-bold text-sm tracking-wide uppercase truncate">{{ $block['label'] }}</span>
+                                <span class="font-bold text-sm tracking-wide uppercase break-words">{{ $block['label'] }}</span>
                                 <span class="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-slate-200 font-medium shrink-0">
                                     {{ $block['type']->shortLabel() }}
                                 </span>
                             </div>
-                            <div class="flex items-center gap-3 shrink-0">
+                            <div class="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-3">
                                 <button type="button"
                                         @click="openAddSubcategory('{{ addslashes($block['group_name']) }}', '{{ $block['type']->value }}', '{{ $block['color'] ?? '#0d9488' }}')"
-                                        class="text-xs px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-emerald-300 hover:text-white font-semibold transition"
+                                        class="inline-flex items-center justify-center min-h-11 px-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-emerald-300 hover:text-white font-semibold text-xs transition"
                                         title="Adicionar subcategoria nesta categoria">
                                     + Subcategoria
                                 </button>
-                                <span class="font-bold text-base">{{ Money::format($block['subtotal_cents']) }}</span>
+                                <span class="font-bold text-base whitespace-nowrap">{{ Money::format($block['subtotal_cents']) }}</span>
                             </div>
                         </div>
 
@@ -257,11 +257,11 @@
                                     $txs = $catGroup['transactions'];
                                 @endphp
                                 <div x-data="{ expanded: false, editingTxId: null }" class="p-4 sm:px-5 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
-                                    <div class="flex items-center justify-between gap-3">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
                                         <div class="min-w-0 flex-1 cursor-pointer" @click="expanded = !expanded">
                                             <div class="flex items-center gap-2.5">
                                                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: {{ $cat->color ?? '#0d9488' }}"></span>
-                                                <span class="font-semibold text-slate-900 dark:text-white text-sm truncate">{{ $cat->name }}</span>
+                                                <span class="font-semibold text-slate-900 dark:text-white text-sm break-words">{{ $cat->name }}</span>
                                                 @if($txs->count() > 0)
                                                     <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium shrink-0">
                                                         {{ $txs->count() }} {{ $txs->count() === 1 ? 'item' : 'itens' }}
@@ -269,27 +269,28 @@
                                                 @endif
                                             </div>
                                             @if($catGroup['notes_summary'] !== '')
-                                                <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-1 ps-5">
+                                                <p class="text-xs text-slate-500 dark:text-slate-400 break-words mt-1 ps-5">
                                                     Obs: {{ $catGroup['notes_summary'] }}
                                                 </p>
                                             @endif
                                         </div>
 
-                                        <div class="flex items-center gap-2.5 shrink-0">
-                                            <span class="font-bold text-sm {{ $catGroup['subtotal_cents'] > 0 ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500' }}">
+                                        <div class="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+                                            <span class="font-bold text-sm whitespace-nowrap {{ $catGroup['subtotal_cents'] > 0 ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500' }}">
                                                 {{ Money::format($catGroup['subtotal_cents']) }}
                                             </span>
 
                                             <button type="button"
                                                     @click="openCreateForCategory({{ $cat->id }}, '{{ addslashes($cat->name) }}')"
-                                                    class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-900/50 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-emerald-700 dark:text-emerald-300 font-bold text-sm transition"
+                                                    class="inline-flex items-center justify-center min-h-11 min-w-11 rounded-lg bg-emerald-50 dark:bg-emerald-900/50 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-emerald-700 dark:text-emerald-300 font-bold text-sm transition"
                                                     title="Adicionar em {{ $cat->name }}">
                                                 +
                                             </button>
 
                                             <button type="button"
                                                     @click="expanded = !expanded"
-                                                    class="text-xs text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 px-1"
+                                                    class="inline-flex items-center justify-center min-h-11 min-w-11 text-xs text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg"
+                                                    aria-label="Alternar lançamentos de {{ $cat->name }}"
                                                     title="Ver lançamentos">
                                                 <span x-text="expanded ? '▲' : '▼'">▼</span>
                                             </button>
@@ -311,18 +312,18 @@
                                                         @endif
                                                     </div>
 
-                                                    <div class="flex items-center justify-end gap-3 shrink-0">
+                                                    <div class="flex flex-wrap items-center justify-end gap-2 shrink-0">
                                                         <span class="font-bold text-slate-900 dark:text-white">{{ Money::format($tx->amount_cents) }}</span>
                                                         <button type="button"
                                                                 @click="editingTxId = {{ $tx->id }}"
-                                                                class="text-emerald-600 dark:text-emerald-400 hover:underline font-medium">
+                                                                class="inline-flex items-center min-h-11 px-2 text-emerald-600 dark:text-emerald-400 hover:underline font-medium">
                                                             Editar
                                                         </button>
                                                         <form method="POST" action="{{ route('transactions.destroy', $tx->id) }}"
                                                               onsubmit="return confirm('Remover este lançamento?')">
                                                             @csrf
                                                             @method('DELETE')
-                                                            <button type="submit" class="text-rose-600 dark:text-rose-400 hover:underline font-medium">
+                                                            <button type="submit" class="inline-flex items-center min-h-11 px-2 text-rose-600 dark:text-rose-400 hover:underline font-medium">
                                                                 Excluir
                                                             </button>
                                                         </form>
@@ -338,21 +339,21 @@
                                                     <input type="hidden" name="category_id" value="{{ $cat->id }}">
                                                     <div class="sm:col-span-4">
                                                         <input type="text" name="description" value="{{ $tx->description }}" required aria-label="Descrição do lançamento"
-                                                               class="w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs py-1.5" placeholder="Descrição">
+                                                               class="min-h-11 w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs py-1.5" placeholder="Descrição">
                                                     </div>
                                                     <div class="sm:col-span-3">
                                                         <input type="text" name="amount" value="{{ Money::format($tx->amount_cents, false) }}" required aria-label="Valor do lançamento em reais"
-                                                               class="w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs py-1.5" placeholder="Valor (R$)">
+                                                               class="min-h-11 w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs py-1.5" placeholder="Valor (R$)">
                                                     </div>
                                                     <div class="sm:col-span-3">
                                                         <input type="text" name="notes" value="{{ $tx->notes }}" aria-label="Observação do lançamento"
-                                                               class="w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs py-1.5" placeholder="Obs.">
+                                                               class="min-h-11 w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs py-1.5" placeholder="Obs.">
                                                     </div>
                                                     <div class="sm:col-span-2 flex items-center gap-1.5 justify-end">
-                                                        <button type="submit" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold">
+                                                        <button type="submit" class="min-h-11 px-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold">
                                                             Salvar
                                                         </button>
-                                                        <button type="button" @click="editingTxId = null" class="px-2 py-1.5 text-slate-500 text-xs">
+                                                        <button type="button" @click="editingTxId = null" class="min-h-11 min-w-11 px-2 text-slate-500 text-xs">
                                                             ✕
                                                         </button>
                                                     </div>
@@ -376,12 +377,12 @@
 
         <!-- Modal Rápido para Novo Lançamento -->
         <div x-show="showCreateModal" x-cloak
-             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+             class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs overflow-y-auto p-3 sm:p-4">
             <div @click.away="showCreateModal = false"
-                 class="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 space-y-4">
+                 class="my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-4 sm:p-6 space-y-4">
                 <div class="flex items-center justify-between">
                     <h3 class="text-lg font-bold text-slate-900 dark:text-white">Novo Lançamento ({{ $monthName }}/{{ $year }})</h3>
-                    <button type="button" @click="showCreateModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+                    <button type="button" @click="showCreateModal = false" class="inline-flex items-center justify-center min-h-11 min-w-11 -me-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" aria-label="Fechar">✕</button>
                 </div>
 
                 <form method="POST" action="{{ route('transactions.store') }}" class="space-y-4">
@@ -436,11 +437,11 @@
 
                     <div class="flex items-center justify-end gap-2.5 pt-2">
                         <button type="button" @click="showCreateModal = false"
-                                class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800">
+                                class="min-h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800">
                             Cancelar
                         </button>
                         <button type="submit"
-                                class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">
+                                class="min-h-11 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">
                             Salvar Lançamento
                         </button>
                     </div>
@@ -450,9 +451,9 @@
 
         <!-- Modal para Adicionar Subcategoria Rápida no Mês -->
         <div x-show="showSubcategoryModal" x-cloak
-             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+             class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs overflow-y-auto p-3 sm:p-4">
             <div @click.away="showSubcategoryModal = false"
-                 class="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 space-y-4">
+                 class="my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-4 sm:p-6 space-y-4">
                 <div class="flex items-center justify-between">
                     <div>
                         <h3 class="text-lg font-bold text-slate-900 dark:text-white">Nova Subcategoria</h3>
@@ -460,7 +461,7 @@
                             Será vinculada à categoria <strong class="text-slate-700 dark:text-slate-200" x-text="newSubcategoryGroupName"></strong>.
                         </p>
                     </div>
-                    <button type="button" @click="showSubcategoryModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+                    <button type="button" @click="showSubcategoryModal = false" class="inline-flex items-center justify-center min-h-11 min-w-11 -me-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" aria-label="Fechar">✕</button>
                 </div>
 
                 <form method="POST" action="{{ route('categories.store') }}" class="space-y-4">
@@ -480,11 +481,11 @@
 
                     <div class="flex items-center justify-end gap-2.5 pt-2">
                         <button type="button" @click="showSubcategoryModal = false"
-                                class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800">
+                                class="min-h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800">
                             Cancelar
                         </button>
                         <button type="submit"
-                                class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">
+                                class="min-h-11 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">
                             Criar Subcategoria
                         </button>
                     </div>

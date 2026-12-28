@@ -33,7 +33,7 @@
                         Ao abrir qualquer mês no <strong>Controle Mensal</strong>, o QuantoCustaMinhaVida garante automaticamente que todos os itens ativos deste molde estejam lançados no mês.
                     </p>
                 </div>
-                <div class="flex items-center gap-6 shrink-0 sm:text-right border-t sm:border-t-0 border-slate-100 dark:border-slate-800 pt-3 sm:pt-0">
+                <div class="grid grid-cols-2 gap-3 w-full sm:w-auto sm:flex sm:items-center sm:gap-6 sm:text-right border-t sm:border-t-0 border-slate-100 dark:border-slate-800 pt-3 sm:pt-0">
                     <div>
                         <div class="text-xs text-slate-500 dark:text-slate-400">Receita Base</div>
                         <div class="text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{{ Money::format($incomeTotalCents) }}</div>
@@ -82,7 +82,7 @@
                                class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:border-emerald-500 focus:ring-emerald-500">
                     </div>
                     <div class="sm:col-span-2">
-                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition">
+                        <button type="submit" class="w-full min-h-11 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition">
                             Adicionar
                         </button>
                     </div>
@@ -114,16 +114,16 @@
                                     </div>
                                 </div>
 
-                                <div class="flex items-center justify-end gap-4 shrink-0">
+                                <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 sm:gap-4 shrink-0">
                                     <span class="font-bold text-base text-slate-900 dark:text-slate-100">{{ Money::format($tpl->amount_cents) }}</span>
-                                    <button type="button" @click="editing = true" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+                                    <button type="button" @click="editing = true" class="inline-flex items-center min-h-11 px-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
                                         Editar
                                     </button>
                                     <form method="POST" action="{{ route('recurring-templates.destroy', $tpl->id) }}"
                                           onsubmit="return confirm('Remover este item do Molde Mensal?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline">
+                                        <button type="submit" class="inline-flex items-center min-h-11 px-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline">
                                             Remover
                                         </button>
                                     </form>
@@ -136,7 +136,7 @@
                                 @csrf
                                 @method('PUT')
                                 <div class="sm:col-span-3">
-                                    <select name="category_id" required class="w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs py-1.5">
+                                    <select name="category_id" required class="min-h-11 w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs py-1.5">
                                         @foreach($categoriesByGroup as $groupName => $groupItems)
                                             <optgroup label="{{ $groupName }}">
                                                 @foreach($groupItems as $cat)
@@ -150,21 +150,21 @@
                                 </div>
                                 <div class="sm:col-span-3">
                                     <input type="text" name="description" value="{{ $tpl->description }}" required
-                                           class="w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs py-1.5">
+                                           class="min-h-11 w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs py-1.5">
                                 </div>
                                 <div class="sm:col-span-2">
                                     <input type="text" name="amount" value="{{ Money::format($tpl->amount_cents, false) }}" required
-                                           class="w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs py-1.5">
+                                           class="min-h-11 w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs py-1.5">
                                 </div>
                                 <div class="sm:col-span-2">
                                     <input type="text" name="notes" value="{{ $tpl->notes }}"
-                                           class="w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs py-1.5" placeholder="Obs.">
+                                           class="min-h-11 w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs py-1.5" placeholder="Obs.">
                                 </div>
                                 <div class="sm:col-span-2 flex items-center justify-end gap-1.5">
-                                    <button type="submit" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold">
+                                    <button type="submit" class="min-h-11 px-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold">
                                         Salvar
                                     </button>
-                                    <button type="button" @click="editing = false" class="px-2 py-1.5 text-slate-500 text-xs">
+                                    <button type="button" @click="editing = false" class="inline-flex items-center justify-center min-h-11 min-w-11 px-2 text-slate-500 text-xs">
                                         ✕
                                     </button>
                                 </div>

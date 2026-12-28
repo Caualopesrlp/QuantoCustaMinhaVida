@@ -1,4 +1,4 @@
-<nav x-data="{ open: false }" class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-xs transition-colors duration-200">
+<nav x-data="{ open: false }" style="padding-top: env(safe-area-inset-top)" class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-xs transition-colors duration-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
             <div class="flex items-center min-w-0">
@@ -6,7 +6,8 @@
                     <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 font-bold text-slate-900 dark:text-white text-base sm:text-lg tracking-tight">
                         <img src="{{ asset('images/logo.png') }}" alt="Logo QuantoCustaMinhaVida" class="h-8 w-auto object-contain block dark:hidden">
                         <img src="{{ asset('images/logo2.png') }}" alt="Logo QuantoCustaMinhaVida" class="h-8 w-auto object-contain hidden dark:block">
-                        <span class="truncate">QuantoCustaMinhaVida</span>
+                        <span class="sm:hidden">QuantoCusta</span>
+                        <span class="hidden sm:inline">QuantoCustaMinhaVida</span>
                     </a>
                 </div>
 
@@ -87,7 +88,7 @@
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" data-loading-text="Saindo..."
-                                    class="block w-full px-4 py-2 text-start text-sm leading-5 text-slate-700 dark:text-slate-200 enabled:hover:bg-slate-100 dark:enabled:hover:bg-slate-700 focus:outline-none focus:bg-slate-100 dark:focus:bg-slate-700 transition duration-150 ease-in-out">
+                                    class="flex min-h-11 w-full items-center px-4 py-2 text-start text-sm leading-5 text-slate-700 dark:text-slate-200 enabled:hover:bg-slate-100 dark:enabled:hover:bg-slate-700 focus:outline-none focus:bg-slate-100 dark:focus:bg-slate-700 transition duration-150 ease-in-out">
                                 Sair
                             </button>
                         </form>
@@ -98,7 +99,7 @@
             <div class="-me-2 flex items-center gap-2 xl:hidden">
                 <button type="button"
                         @click="toggleTheme()"
-                        class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+                        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
                         aria-label="Alternar tema">
                     <svg x-show="!darkMode" class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
@@ -113,7 +114,7 @@
                         :aria-label="open ? 'Fechar menu de navegação' : 'Abrir menu de navegação'"
                         :aria-expanded="open.toString()"
                         aria-controls="mobile-navigation"
-                        class="inline-flex items-center justify-center p-2 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none">
+                        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -149,8 +150,8 @@
 
         <div class="pt-4 pb-2 border-t border-slate-200 dark:border-slate-800">
             <div class="px-4">
-                <div class="font-medium text-sm text-slate-800 dark:text-slate-100">{{ Auth::user()->name }}</div>
-                <div class="font-normal text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ Auth::user()->email }}</div>
+                <div class="font-medium text-sm text-slate-800 dark:text-slate-100 break-words">{{ Auth::user()->name }}</div>
+                <div class="font-normal text-xs text-slate-500 dark:text-slate-400 mt-0.5 break-all">{{ Auth::user()->email }}</div>
             </div>
 
             <div class="mt-3 space-y-1">
@@ -160,7 +161,7 @@
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" data-loading-text="Saindo..."
-                            class="block w-full ps-3 pe-4 py-2 border-l-4 border-transparent text-start text-base font-medium text-slate-600 dark:text-slate-300 enabled:hover:text-slate-900 dark:enabled:hover:text-white enabled:hover:bg-slate-50 dark:enabled:hover:bg-slate-800 enabled:hover:border-slate-300 focus:outline-none transition duration-150 ease-in-out">
+                            class="flex min-h-11 w-full items-center ps-3 pe-4 py-2 border-l-4 border-transparent text-start text-base font-medium text-slate-600 dark:text-slate-300 enabled:hover:text-slate-900 dark:enabled:hover:text-white enabled:hover:bg-slate-50 dark:enabled:hover:bg-slate-800 enabled:hover:border-slate-300 focus:outline-none transition duration-150 ease-in-out">
                         Sair
                     </button>
                 </form>

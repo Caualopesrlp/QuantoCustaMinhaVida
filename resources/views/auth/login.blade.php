@@ -43,7 +43,7 @@
 
                 <!-- Password -->
                 <div x-data="{ showPassword: false }">
-                    <div class="flex items-center justify-between mb-1.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-1.5">
                         <label for="password"
                             class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                             Senha
@@ -58,7 +58,7 @@
                             placeholder="••••••••"
                             class="block w-full rounded-xl border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white text-sm py-2.5 ps-3.5 pe-10 focus:border-emerald-500 focus:ring-emerald-500 transition" />
                         <button type="button" @click="showPassword = !showPassword"
-                            class="absolute inset-y-0 end-0 pe-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition focus:outline-hidden"
+                            class="absolute inset-y-0 end-0 inline-flex min-h-11 min-w-11 items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition focus:outline-hidden"
                             tabindex="-1"
                             :aria-label="showPassword ? 'Ocultar senha' : 'Ver senha'">
                             <svg x-show="!showPassword" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -93,7 +93,7 @@
                 <div class="pt-2">
                     <button type="submit"
                         data-loading-text="Entrando..."
-                        class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 enabled:hover:bg-emerald-500 enabled:active:bg-emerald-700 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                        class="w-full min-h-11 py-2.5 px-4 rounded-xl bg-emerald-600 enabled:hover:bg-emerald-500 enabled:active:bg-emerald-700 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
                         <span>Entrar no Painel</span>
                         <span>&rarr;</span>
                     </button>
