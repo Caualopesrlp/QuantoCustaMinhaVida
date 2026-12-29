@@ -431,7 +431,7 @@
                     <div>
                         <label for="transaction-notes" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Observação (Opcional)</label>
                         <input id="transaction-notes" type="text" name="notes"
-                               placeholder="Ex: CDB 100% CDI, Compra mensal..."
+                               placeholder="Ex.: local ou detalhe relevante"
                                class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:ring-emerald-500">
                     </div>
 

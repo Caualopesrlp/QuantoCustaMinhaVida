@@ -22,7 +22,10 @@ class ProfileTest extends TestCase
             ->assertOk()
             ->assertSee('Informações do perfil')
             ->assertSee('Alterar senha')
+            ->assertSee('Use pelo menos 8 caracteres.')
             ->assertSee('Excluir conta');
+
+        $this->assertSame(1, substr_count($response->getContent(), 'href="'.route('profile.edit').'"'));
     }
 
     public function test_profile_information_can_be_updated(): void

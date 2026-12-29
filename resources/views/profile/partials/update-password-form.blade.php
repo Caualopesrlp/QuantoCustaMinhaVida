@@ -21,7 +21,8 @@
 
         <div>
             <x-input-label for="update_password_password" value="Nova senha" />
-            <x-text-input id="update_password_password" name="password" type="password" class="mt-1.5 block w-full" autocomplete="new-password" />
+            <x-text-input id="update_password_password" name="password" type="password" minlength="8" class="mt-1.5 block w-full" autocomplete="new-password" />
+            <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Use pelo menos 8 caracteres.</p>
             <x-input-error :messages="$errors->updatePassword->get('password')" class="mt-2" />
         </div>
 

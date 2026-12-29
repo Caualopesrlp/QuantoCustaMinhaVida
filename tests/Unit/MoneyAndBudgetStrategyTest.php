@@ -15,6 +15,9 @@ class MoneyAndBudgetStrategyTest extends TestCase
     {
         $this->assertSame(101125, Money::toCents('1.011,25'));
         $this->assertSame(101125, Money::toCents('R$ 1.011,25'));
+        $this->assertSame(1500000, Money::toCents('15.000.00'));
+        $this->assertSame(1500000, Money::toCents('15,000,00'));
+        $this->assertSame(1500000, Money::toCents('15,000.00'));
         $this->assertSame(101125, Money::toCents('1011.25'));
         $this->assertSame(101125, Money::toCents(1011.25));
         $this->assertSame(3000, Money::toCents(30));

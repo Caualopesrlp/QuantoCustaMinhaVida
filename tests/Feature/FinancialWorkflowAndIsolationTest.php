@@ -103,6 +103,27 @@ class FinancialWorkflowAndIsolationTest extends TestCase
         $annualSummaryResponse->assertSee('R$ 442,35');
     }
 
+    public function test_recurring_template_accepts_amounts_with_repeated_locale_separators(): void
+    {
+        $user = User::factory()->create();
+        $salaryCategory = $user->categories()->where('name', 'Salário')->firstOrFail();
+
+        $this->actingAs($user)
+            ->post(route('recurring-templates.store'), [
+                'category_id' => $salaryCategory->id,
+                'description' => 'Salário mensal',
+                'amount' => '15.000.00',
+            ])
+            ->assertRedirect(route('recurring-templates.index'));
+
+        $amountCents = RecurringTemplate::query()
+            ->where('user_id', $user->id)
+            ->where('description', 'Salário mensal')
+            ->value('amount_cents');
+
+        $this->assertSame(1500000, (int) $amountCents);
+    }
+
     public function test_investment_can_be_saved_and_synced_only_to_the_owners_investment_category(): void
     {
         $user = User::factory()->create();

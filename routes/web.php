@@ -36,6 +36,7 @@ Route::get('/', function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [MonthlyDashboardController::class, 'index'])->name('dashboard');
+    Route::view('/como-usar', 'guide.index')->name('guide.index');
     Route::get('/financas/{year?}/{month?}', [MonthlyDashboardController::class, 'index'])
         ->whereNumber(['year', 'month'])
         ->name('dashboard.monthly');

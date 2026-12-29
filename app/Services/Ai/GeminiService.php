@@ -21,9 +21,7 @@ class GeminiService
     // Modelos com suporte oficial a generateContent em ordem de prioridade de fallback
     private const CANDIDATE_MODELS = [
         'gemini-3.8-flash',
-        'gemini-3.5-flash',
-        'gemini-flash-latest',
-        'gemini-2.5-flash',
+        'gemini-3.5-flash-lite',
     ];
 
     public function __construct()
@@ -98,8 +96,8 @@ class GeminiService
 
                 Log::warning("Gemini API retornou {$status} no modelo {$candidateModel}: {$msg}");
 
-                // Se for sobrecarga temporária do Google (503) ou 404, tenta o próximo modelo da lista
-                if ($status === 503 || $status === 404 || $status === 429) {
+                // Erros temporários e modelos indisponíveis tentam o próximo modelo da lista.
+                if (in_array($status, [404, 429, 500, 502, 503, 504], true)) {
                     $lastError = $msg;
 
                     continue;

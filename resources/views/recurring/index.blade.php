@@ -36,11 +36,11 @@
                 <div class="grid grid-cols-2 gap-3 w-full sm:w-auto sm:flex sm:items-center sm:gap-6 sm:text-right border-t sm:border-t-0 border-slate-100 dark:border-slate-800 pt-3 sm:pt-0">
                     <div>
                         <div class="text-xs text-slate-500 dark:text-slate-400">Receita Base</div>
-                        <div class="text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{{ Money::format($incomeTotalCents) }}</div>
+                        <div class="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-emerald-600 dark:text-emerald-400 sm:text-base">{{ Money::format($incomeTotalCents) }}</div>
                     </div>
                     <div>
                         <div class="text-xs text-slate-500 dark:text-slate-400">Fixas Base</div>
-                        <div class="text-base font-bold text-sky-600 dark:text-sky-400 mt-0.5">{{ Money::format($fixedTotalCents) }}</div>
+                        <div class="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums text-sky-600 dark:text-sky-400 sm:text-base">{{ Money::format($fixedTotalCents) }}</div>
                     </div>
                 </div>
             </div>
@@ -73,8 +73,9 @@
                     </div>
                     <div class="sm:col-span-2">
                         <label for="recurring-amount" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Valor Base (R$)</label>
-                        <input id="recurring-amount" type="text" name="amount" required placeholder="180,00"
+                        <input id="recurring-amount" type="text" name="amount" required inputmode="decimal" placeholder="15.000,00"
                                class="w-full rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:border-emerald-500 focus:ring-emerald-500">
+                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Ex.: 180,00 ou 15.000,00.</p>
                     </div>
                     <div class="sm:col-span-2">
                         <label for="recurring-notes" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Observação</label>

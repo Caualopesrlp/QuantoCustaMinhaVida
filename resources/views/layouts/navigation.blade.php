@@ -6,7 +6,7 @@
                     <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 font-bold text-slate-900 dark:text-white text-base sm:text-lg tracking-tight">
                         <img src="{{ asset('images/logo.png') }}" alt="Logo QuantoCustaMinhaVida" class="h-8 w-auto object-contain block dark:hidden">
                         <img src="{{ asset('images/logo2.png') }}" alt="Logo QuantoCustaMinhaVida" class="h-8 w-auto object-contain hidden dark:block">
-                        <span class="sm:hidden">QuantoCusta</span>
+                        <span class="sm:hidden">Quanto Custa</span>
                         <span class="hidden sm:inline">QuantoCustaMinhaVida</span>
                     </a>
                 </div>
@@ -75,6 +75,10 @@
                     </x-slot>
 
                     <x-slot name="content">
+                        <x-dropdown-link :href="route('guide.index')">
+                            Como começar
+                        </x-dropdown-link>
+
                         <x-dropdown-link :href="route('profile.edit')">
                             Meu Perfil
                         </x-dropdown-link>
@@ -141,6 +145,9 @@
             <x-responsive-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.*')">
                 Categorias
             </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('guide.index')" :active="request()->routeIs('guide.*')">
+                Como começar
+            </x-responsive-nav-link>
             @if(Auth::user()->isAdmin())
                 <x-responsive-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.*')">
                     Admin
@@ -155,9 +162,11 @@
             </div>
 
             <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    Meu Perfil
-                </x-responsive-nav-link>
+                @unless(request()->routeIs('profile.*'))
+                    <x-responsive-nav-link :href="route('profile.edit')">
+                        Meu Perfil
+                    </x-responsive-nav-link>
+                @endunless
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" data-loading-text="Saindo..."
